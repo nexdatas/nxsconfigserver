@@ -5,10 +5,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>nxsconfigserver package &#8212; nxsconfigserver 2.27.1 documentation</title>
+    <title>nxsconfigserver package &#8212; nxsconfigserver 2.28.0 documentation</title>
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=fa44fd50" />
     <link rel="stylesheet" type="text/css" href="_static/bootstrap-sphinx.css?v=4468db6d" />
-    <script src="_static/documentation_options.js?v=7afb3bcf"></script>
+    <script src="_static/documentation_options.js?v=68901052"></script>
     <script src="_static/doctools.js?v=9bcbadda"></script>
     <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <link rel="index" title="Index" href="genindex.html" />
@@ -36,7 +36,7 @@
         </button>
         <a class="navbar-brand" href="index.html">
           nxsconfigserver</a>
-        <span class="navbar-text navbar-version pull-left"><b>2.27</b></span>
+        <span class="navbar-text navbar-version pull-left"><b>2.28</b></span>
       </div>
 
         <div class="collapse navbar-collapse nav-collapse">
@@ -102,6 +102,7 @@
 </ul>
 </li>
 <li><a class="reference internal" href="#module-nxsconfigserver.MYSQLDataBase">nxsconfigserver.MYSQLDataBase module</a><ul>
+<li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.INTERNAL_PREFIXES"><code class="docutils literal notranslate"><span class="pre">INTERNAL_PREFIXES</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase</span></code></a><ul>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.availableComponents"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.availableComponents()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.availableDataSources"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.availableDataSources()</span></code></a></li>
@@ -113,6 +114,7 @@
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.deleteComponent"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.deleteComponent()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.deleteDataSource"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.deleteDataSource()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.deleteSelection"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.deleteSelection()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.isInternal"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.isInternal()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.mandatory"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.mandatory()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.selections"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.selections()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.setMandatory"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.setMandatory()</span></code></a></li>
@@ -380,6 +382,7 @@
 </ul>
 </li>
 <li><a class="reference internal" href="#module-nxsconfigserver.MYSQLDataBase">nxsconfigserver.MYSQLDataBase module</a><ul>
+<li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.INTERNAL_PREFIXES"><code class="docutils literal notranslate"><span class="pre">INTERNAL_PREFIXES</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase</span></code></a><ul>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.availableComponents"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.availableComponents()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.availableDataSources"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.availableDataSources()</span></code></a></li>
@@ -391,6 +394,7 @@
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.deleteComponent"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.deleteComponent()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.deleteDataSource"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.deleteDataSource()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.deleteSelection"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.deleteSelection()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.isInternal"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.isInternal()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.mandatory"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.mandatory()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.selections"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.selections()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.setMandatory"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.setMandatory()</span></code></a></li>
@@ -604,6 +608,7 @@
       <li><a class="reference external" href="index/../../latest/index.html">v:latest</a></li>
       <li><a class="reference external" href="index/../../stable/index.html">v:stable</a></li>
       
+      <li><a class="reference external" href="index/../../v2.28.0/index.html">v2.28.0</a></li>
       <li><a class="reference external" href="index/../../v2.27.1/index.html">v2.27.1</a></li>
       <li><a class="reference external" href="index/../../v2.26.0/index.html">v2.26.0</a></li>
       <li><a class="reference external" href="index/../../v2.25.0/index.html">v2.25.0</a></li>
@@ -745,6 +750,13 @@
 <section id="module-nxsconfigserver.MYSQLDataBase">
 <span id="nxsconfigserver-mysqldatabase-module"></span><h2>nxsconfigserver.MYSQLDataBase module<a class="headerlink" href="#module-nxsconfigserver.MYSQLDataBase" title="Link to this heading">¶</a></h2>
 <p>Providesthe access to MYSQL database with NDTS configuration files</p>
+<dl class="py data">
+<dt class="sig sig-object py" id="nxsconfigserver.MYSQLDataBase.INTERNAL_PREFIXES">
+<span class="sig-name descname"><span class="pre">INTERNAL_PREFIXES</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('__dynamic_component__',</span> <span class="pre">'__configuration_')</span></em><a class="headerlink" href="#nxsconfigserver.MYSQLDataBase.INTERNAL_PREFIXES" title="Link to this definition">¶</a></dt>
+<dd><p>(<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#tuple" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tuple</span></code></a> &lt;<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>&gt;) name prefixes of internal components,
+i.e. dynamic components and writer configuration caches</p>
+</dd></dl>
+
 <dl class="py class">
 <dt class="sig sig-object py" id="nxsconfigserver.MYSQLDataBase.MYSQLDataBase">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">MYSQLDataBase</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">streams</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/nxsconfigserver/MYSQLDataBase.html#MYSQLDataBase"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase" title="Link to this definition">¶</a></dt>
@@ -886,6 +898,27 @@
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>name</strong> (<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>) – name of the selection to delete</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="nxsconfigserver.MYSQLDataBase.MYSQLDataBase.isInternal">
+<em class="property"><span class="pre">classmethod</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">isInternal</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/nxsconfigserver/MYSQLDataBase.html#MYSQLDataBase.isInternal"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.isInternal" title="Link to this definition">¶</a></dt>
+<dd><p>checks if the component is an internal component</p>
+<p>Internal components are <code class="docutils literal notranslate"><span class="pre">__dynamic_component__</span></code> (with optional
+<code class="docutils literal notranslate"><span class="pre">x</span></code> suffixes) stored for every scan and <code class="docutils literal notranslate"><span class="pre">__configuration_*</span></code>
+caches of writer configurations. Storing or deleting them
+does not change the configuration revision.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>name</strong> (<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>) – component name</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>if the component is internal</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3.5/library/functions.html#bool" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bool</span></code></a></p>
 </dd>
 </dl>
 </dd></dl>

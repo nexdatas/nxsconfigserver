@@ -1,3 +1,7 @@
+2026-12-01 Jan Kotanski <jankotan@gmail.com>
+	* add checks for internal components (#137)
+	* tagged as v2.28.0
+
 2026-11-28 Jan Kotanski <jankotan@gmail.com>
 	* ping MySQL databases without the deprecated reconnect argument, reconnect with new connections
 	* use a Tango database client with longer timeouts and retries in the test server setups

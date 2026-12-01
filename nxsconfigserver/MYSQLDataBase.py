@@ -33,6 +33,11 @@ except ImportError:
 from .Errors import NonregisteredDBRecordError
 
 
+#: (:obj:`tuple` <:obj:`str`>) name prefixes of internal components,
+#:     i.e. dynamic components and writer configuration caches
+INTERNAL_PREFIXES = ("__dynamic_component__", "__configuration_")
+
+
 class MYSQLDataBase(object):
 
     """ XML Configurer
@@ -162,6 +167,22 @@ class MYSQLDataBase(object):
         cursor.execute(
             "update properties set value = '%s' where name = 'revision';"
             % (cls.__escape(new)))
+
+    @classmethod
+    def isInternal(cls, name):
+        """ checks if the component is an internal component
+
+        Internal components are ``__dynamic_component__`` (with optional
+        ``x`` suffixes) stored for every scan and ``__configuration_*``
+        caches of writer configurations. Storing or deleting them
+        does not change the configuration revision.
+
+        :param name: component name
+        :type name: :obj:`str`
+        :returns: if the component is internal
+        :rtype: :obj:`bool`
+        """
+        return bool(name) and str(name).startswith(INTERNAL_PREFIXES)
 
     def components(self, names):
         """ fetches the required components
@@ -349,7 +370,8 @@ class MYSQLDataBase(object):
                             " = '%s' where name = '%s';"
                             % (self.__escape(xml),
                                self.__escape(name)))
-                        self.__incRevision(cursor)
+                        if not self.isInternal(name):
+                            self.__incRevision(cursor)
                         self.__db.commit()
                     else:
                         self.__db.rollback()
@@ -359,7 +381,8 @@ class MYSQLDataBase(object):
                         "values('%s', '%s', 0);"
                         % (self.__escape(name),
                            self.__escape(xml)))
-                    self.__incRevision(cursor)
+                    if not self.isInternal(name):
+                        self.__incRevision(cursor)
                     self.__db.commit()
                 cursor.close()
             except Exception:
@@ -490,7 +513,8 @@ class MYSQLDataBase(object):
                         % self.__escape(name))
 
                     self.__db.commit()
-                self.__incRevision(cursor)
+                if not self.isInternal(name):
+                    self.__incRevision(cursor)
                 cursor.close()
             except Exception:
                 self.__db.rollback()

@@ -156,6 +156,60 @@ class MYSQLDataBaseTest(unittest.TestCase):
         self.assertEqual(int(el.version()), self.version + 2)
         self.assertEqual(el.close(), None)
 
+    # internal component test
+    # \brief It tests the internal component names
+    def test_is_internal(self):
+        fun = sys._getframe().f_code.co_name
+        print("Run: %s.%s() " % (self.__class__.__name__, fun))
+        self.assertTrue(MYSQLDataBase.isInternal("__dynamic_component__"))
+        self.assertTrue(MYSQLDataBase.isInternal("__dynamic_component__xx"))
+        self.assertTrue(MYSQLDataBase.isInternal("__configuration_mg01__"))
+        self.assertFalse(MYSQLDataBase.isInternal("dynamic_component"))
+        self.assertFalse(MYSQLDataBase.isInternal("__template__slit1"))
+        self.assertFalse(MYSQLDataBase.isInternal("_slit1"))
+        self.assertFalse(MYSQLDataBase.isInternal(""))
+        self.assertFalse(MYSQLDataBase.isInternal(None))
+
+    # internal component test
+    # \brief It tests that internal components do not change the revision
+    def test_internal_comp_revision(self):
+        fun = sys._getframe().f_code.co_name
+        print("Run: %s.%s() " % (self.__class__.__name__, fun))
+        el = MYSQLDataBase()
+        self.connect(el)
+        avc = el.availableComponents()
+        name = "__configuration_mcs_test_internal__"
+        while name in avc:
+            name = name + 'x'
+        xml = "<?xml version='1.0'?><definition>" \
+              "<group type='NXentry'/></definition>"
+        xml2 = "<?xml version='1.0'?><definition>" \
+               "<group type='NXentry' name='entry'/></definition>"
+        self.__cmps.append(name)
+        # storing, updating and deleting internal components
+        # do not change the revision
+        self.assertEqual(el.storeComponent(name, xml), None)
+        self.assertEqual(int(el.version()), self.version)
+        self.assertEqual(el.storeComponent(name, xml2), None)
+        self.assertEqual(int(el.version()), self.version)
+        self.assertEqual(el.components([name]), [xml2])
+        self.assertEqual(el.deleteComponent(name), None)
+        self.__cmps.pop()
+        self.assertTrue(name not in el.availableComponents())
+        self.assertEqual(int(el.version()), self.version)
+
+        # other components still change it
+        name2 = name[len("__configuration_"):]
+        while name2 in avc:
+            name2 = name2 + 'x'
+        self.__cmps.append(name2)
+        self.assertEqual(el.storeComponent(name2, xml), None)
+        self.assertEqual(int(el.version()), self.version + 1)
+        self.assertEqual(el.deleteComponent(name2), None)
+        self.__cmps.pop()
+        self.assertEqual(int(el.version()), self.version + 2)
+        self.assertEqual(el.close(), None)
+
     # component test
     # \brief It tests default settings
     def test_available_comp_strange_name(self):

@@ -164,6 +164,17 @@
       <excludedStates>ON</excludedStates>
       <excludedStates>RUNNING</excludedStates>
     </commands>
+    <commands name="CreateConfiguration" description="Creates the NDTS configuration script from the given components. The result is strored in XMLString" execMethod="create_configuration" displayLevel="OPERATOR" polledPeriod="0" isDynamic="false">
+      <argin description="list of component names">
+        <type xsi:type="pogoDsl:StringArrayType"/>
+      </argin>
+      <argout description="">
+        <type xsi:type="pogoDsl:VoidType"/>
+      </argout>
+      <status abstract="false" inherited="false" concrete="true" concreteHere="true"/>
+      <excludedStates>ON</excludedStates>
+      <excludedStates>RUNNING</excludedStates>
+    </commands>
     <commands name="CreateCache" description="Creates the cache configuration script from the given components. The result is strored in XMLCache" execMethod="create_cache" displayLevel="OPERATOR" polledPeriod="0" isDynamic="false">
       <argin description="list of component names">
         <type xsi:type="pogoDsl:StringArrayType"/>

@@ -4,10 +4,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>nxsconfigserver.XMLConfigurator &#8212; nxsconfigserver 2.28.0 documentation</title>
+    <title>nxsconfigserver.XMLConfigurator &#8212; nxsconfigserver 2.29.0 documentation</title>
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=fa44fd50" />
     <link rel="stylesheet" type="text/css" href="../../_static/bootstrap-sphinx.css?v=4468db6d" />
-    <script src="../../_static/documentation_options.js?v=68901052"></script>
+    <script src="../../_static/documentation_options.js?v=19455a0b"></script>
     <script src="../../_static/doctools.js?v=9bcbadda"></script>
     <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
@@ -34,7 +34,7 @@
         </button>
         <a class="navbar-brand" href="../../index.html">
           nxsconfigserver</a>
-        <span class="navbar-text navbar-version pull-left"><b>2.28</b></span>
+        <span class="navbar-text navbar-version pull-left"><b>2.29</b></span>
       </div>
 
         <div class="collapse navbar-collapse nav-collapse">
@@ -112,6 +112,7 @@
       <li><a class="reference external" href="../../index/../../latest/index.html">v:latest</a></li>
       <li><a class="reference external" href="../../index/../../stable/index.html">v:stable</a></li>
       
+      <li><a class="reference external" href="../../index/../../v2.29.0/index.html">v2.29.0</a></li>
       <li><a class="reference external" href="../../index/../../v2.28.0/index.html">v2.28.0</a></li>
       <li><a class="reference external" href="../../index/../../v2.27.1/index.html">v2.27.1</a></li>
       <li><a class="reference external" href="../../index/../../v2.26.0/index.html">v2.26.0</a></li>
@@ -664,16 +665,59 @@
 <span class="sd">        :returns: list of depending components</span>
 <span class="sd">        :rtype: :obj:`list` &lt;:obj:`str`&gt;</span>
 <span class="sd">        &quot;&quot;&quot;</span>
-        <span class="n">dps</span> <span class="o">=</span> <span class="n">deps</span> <span class="k">if</span> <span class="n">deps</span> <span class="k">else</span> <span class="p">{}</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dependentComponents</span><span class="p">(</span><span class="n">names</span><span class="p">,</span> <span class="n">deps</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span></div>
+
+
+    <span class="k">def</span> <span class="nf">__dependentComponents</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">names</span><span class="p">,</span> <span class="n">deps</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">xmls</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">refs</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; provides dependent components and their xml</span>
+
+<span class="sd">        :param names: component names to check</span>
+<span class="sd">        :type names: :obj:`list` &lt;:obj:`str`&gt;</span>
+<span class="sd">        :param deps: dictionery with dependent components</span>
+<span class="sd">        :type deps: :obj:`dict` &lt;:obj:`str`, :obj:`str`&gt;</span>
+<span class="sd">        :param xmls: dictionery with xml of the fetched components</span>
+<span class="sd">        :type xmls: :obj:`dict` &lt;:obj:`str`, :obj:`str`&gt;</span>
+<span class="sd">        :param refs: dictionery with the components referred by the fetched</span>
+<span class="sd">                     ones, found once</span>
+<span class="sd">        :type refs: :obj:`dict` &lt;:obj:`str`, :obj:`list` &lt;:obj:`str`&gt;&gt;</span>
+<span class="sd">        :returns: list of depending components and the xml of the fetched</span>
+<span class="sd">                  components</span>
+<span class="sd">        :rtype: (:obj:`list` &lt;:obj:`str`&gt;,</span>
+<span class="sd">                 :obj:`dict` &lt;:obj:`str`, :obj:`str`&gt;)</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">dps</span> <span class="o">=</span> <span class="n">deps</span> <span class="k">if</span> <span class="n">deps</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">{}</span>
+        <span class="k">if</span> <span class="n">xmls</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="c1"># the components fetched level by level, with a query for each</span>
+            <span class="c1"># level, not for each component, without the ones of deps</span>
+            <span class="n">xmls</span> <span class="o">=</span> <span class="p">{}</span>
+            <span class="n">refs</span> <span class="o">=</span> <span class="p">{}</span>
+            <span class="n">level</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">nm</span> <span class="k">for</span> <span class="n">nm</span> <span class="ow">in</span> <span class="n">names</span> <span class="k">if</span> <span class="n">nm</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">dps</span><span class="p">))</span>
+            <span class="k">while</span> <span class="n">level</span><span class="p">:</span>
+                <span class="n">fetched</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__mydb</span><span class="o">.</span><span class="n">components</span><span class="p">(</span><span class="n">level</span><span class="p">)</span>
+                <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">fetched</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">level</span><span class="p">):</span>
+                    <span class="c1"># e.g. without an open database: as before</span>
+                    <span class="k">break</span>
+                <span class="n">xmls</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">level</span><span class="p">,</span> <span class="n">fetched</span><span class="p">))</span>
+                <span class="k">for</span> <span class="n">nm</span> <span class="ow">in</span> <span class="n">level</span><span class="p">:</span>
+                    <span class="k">if</span> <span class="n">xmls</span><span class="p">[</span><span class="n">nm</span><span class="p">]:</span>
+                        <span class="n">refs</span><span class="p">[</span><span class="n">nm</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__findElements</span><span class="p">(</span>
+                            <span class="n">xmls</span><span class="p">[</span><span class="n">nm</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">__cpLabel</span><span class="p">)</span>
+                <span class="n">level</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span>
+                    <span class="n">dn</span> <span class="k">for</span> <span class="n">nm</span> <span class="ow">in</span> <span class="n">level</span> <span class="k">for</span> <span class="n">dn</span> <span class="ow">in</span> <span class="n">refs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">nm</span><span class="p">,</span> <span class="p">[])</span>
+                    <span class="k">if</span> <span class="n">dn</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">xmls</span> <span class="ow">and</span> <span class="n">dn</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">dps</span><span class="p">))</span>
+        <span class="n">refs</span> <span class="o">=</span> <span class="n">refs</span> <span class="k">if</span> <span class="n">refs</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">{}</span>
         <span class="k">for</span> <span class="n">nm</span> <span class="ow">in</span> <span class="n">names</span><span class="p">:</span>
             <span class="k">if</span> <span class="n">nm</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">dps</span><span class="p">:</span>
                 <span class="n">dps</span><span class="p">[</span><span class="n">nm</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
-                <span class="n">cpl</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__mydb</span><span class="o">.</span><span class="n">components</span><span class="p">([</span><span class="n">nm</span><span class="p">])</span>
-                <span class="k">if</span> <span class="n">cpl</span><span class="p">:</span>
-                    <span class="n">dps</span><span class="p">[</span><span class="n">nm</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__findElements</span><span class="p">(</span><span class="n">cpl</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">__cpLabel</span><span class="p">)</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">dependentComponents</span><span class="p">(</span><span class="n">dps</span><span class="p">[</span><span class="n">nm</span><span class="p">],</span> <span class="n">dps</span><span class="p">)</span>
-        <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">dps</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span></div>
-
+                <span class="k">if</span> <span class="n">nm</span> <span class="ow">in</span> <span class="n">xmls</span><span class="p">:</span>
+                    <span class="n">cpl</span> <span class="o">=</span> <span class="p">[</span><span class="n">xmls</span><span class="p">[</span><span class="n">nm</span><span class="p">]]</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">cpl</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__mydb</span><span class="o">.</span><span class="n">components</span><span class="p">([</span><span class="n">nm</span><span class="p">])</span>
+                <span class="k">if</span> <span class="n">cpl</span> <span class="ow">and</span> <span class="n">cpl</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span>
+                    <span class="n">dps</span><span class="p">[</span><span class="n">nm</span><span class="p">]</span> <span class="o">=</span> <span class="n">refs</span><span class="p">[</span><span class="n">nm</span><span class="p">]</span> <span class="k">if</span> <span class="n">nm</span> <span class="ow">in</span> <span class="n">refs</span> <span class="k">else</span> \
+                        <span class="bp">self</span><span class="o">.</span><span class="n">__findElements</span><span class="p">(</span><span class="n">cpl</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">__cpLabel</span><span class="p">)</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">__dependentComponents</span><span class="p">(</span><span class="n">dps</span><span class="p">[</span><span class="n">nm</span><span class="p">],</span> <span class="n">dps</span><span class="p">,</span> <span class="n">xmls</span><span class="p">,</span> <span class="n">refs</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">dps</span><span class="o">.</span><span class="n">keys</span><span class="p">()),</span> <span class="n">xmls</span>
 
 <div class="viewcode-block" id="XMLConfigurator.dataSources">
 <a class="viewcode-back" href="../../nxsconfigserver.html#nxsconfigserver.XMLConfigurator.XMLConfigurator.dataSources">[docs]</a>
@@ -969,6 +1013,15 @@
 <span class="sd">        :returns: component with attached variables</span>
 <span class="sd">        :rtype: :obj:`str`</span>
 <span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="n">tag</span><span class="p">:</span>
+            <span class="c1"># the elements fetched together, with a query for all</span>
+            <span class="n">keys</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">keys</span><span class="p">)</span>
+            <span class="n">funValue</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__prefetched</span><span class="p">(</span>
+                <span class="n">funValue</span><span class="p">,</span> <span class="p">[</span><span class="n">nm</span> <span class="k">for</span> <span class="n">nm</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">__findElements</span><span class="p">(</span>
+                    <span class="n">component</span><span class="p">,</span> <span class="n">label</span><span class="p">,</span> <span class="n">rechars</span><span class="o">=</span><span class="sa">r</span><span class="s2">&quot;[\w.]+&quot;</span><span class="p">)</span> <span class="k">if</span> <span class="n">nm</span> <span class="ow">in</span> <span class="n">keys</span><span class="p">],</span>
+                <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__mydb</span><span class="p">,</span> <span class="s2">&quot;existingDataSources&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">tag</span> <span class="o">==</span> <span class="s2">&quot;datasource&quot;</span> <span class="k">else</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="n">dscache</span> <span class="o">=</span> <span class="p">{}</span>
         <span class="n">index</span> <span class="o">=</span> <span class="n">component</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s2">&quot;$</span><span class="si">%s%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">__delimiter</span><span class="p">))</span>
         <span class="k">while</span> <span class="n">index</span> <span class="o">!=</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
             <span class="n">defsubc</span> <span class="o">=</span> <span class="kc">None</span>
@@ -1022,7 +1075,9 @@
                     <span class="k">raise</span> <span class="n">NonregisteredDBRecordError</span><span class="p">(</span>
                         <span class="s2">&quot;The </span><span class="si">%s</span><span class="s2"> </span><span class="si">%s</span><span class="s2"> of </span><span class="si">%s</span><span class="s2"> not registered&quot;</span> <span class="o">%</span> <span class="p">(</span>
                             <span class="n">tag</span> <span class="k">if</span> <span class="n">tag</span> <span class="k">else</span> <span class="s2">&quot;variable&quot;</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">component</span><span class="p">))</span>
-                <span class="k">if</span> <span class="n">tag</span> <span class="ow">and</span> <span class="n">xmlds</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">tag</span> <span class="ow">and</span> <span class="n">xmlds</span> <span class="ow">and</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">dscache</span><span class="p">:</span>
+                    <span class="n">ds</span> <span class="o">=</span> <span class="n">dscache</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
+                <span class="k">elif</span> <span class="n">tag</span> <span class="ow">and</span> <span class="n">xmlds</span><span class="p">:</span>
                     <span class="n">root</span> <span class="o">=</span> <span class="n">et</span><span class="o">.</span><span class="n">fromstring</span><span class="p">(</span>
                         <span class="nb">bytes</span><span class="p">(</span><span class="n">xmlds</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="s2">&quot;UTF-8&quot;</span><span class="p">),</span>
                         <span class="n">parser</span><span class="o">=</span><span class="n">XMLParser</span><span class="p">(</span><span class="n">collect_ids</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
@@ -1041,6 +1096,7 @@
                             <span class="s2">&quot;The </span><span class="si">%s</span><span class="s2"> </span><span class="si">%s</span><span class="s2"> of </span><span class="si">%s</span><span class="s2"> not registered&quot;</span> <span class="o">%</span> <span class="p">(</span>
                                 <span class="n">tag</span> <span class="k">if</span> <span class="n">tag</span> <span class="k">else</span> <span class="s2">&quot;variable&quot;</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">component</span><span class="p">))</span>
                     <span class="n">ds</span> <span class="o">=</span> <span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span> <span class="o">+</span> <span class="n">ds</span>
+                    <span class="n">dscache</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">ds</span>
                 <span class="k">else</span><span class="p">:</span>
                     <span class="n">ds</span> <span class="o">=</span> <span class="n">xmlds</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="p">(</span><span class="n">xmlds</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">onlyexisting</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span>
                 <span class="k">if</span> <span class="n">xmlds</span><span class="p">:</span>
@@ -1060,6 +1116,38 @@
                     <span class="s2">&quot;The </span><span class="si">%s</span><span class="s2"> </span><span class="si">%s</span><span class="s2"> of </span><span class="si">%s</span><span class="s2"> not registered&quot;</span> <span class="o">%</span> <span class="p">(</span>
                         <span class="n">tag</span> <span class="k">if</span> <span class="n">tag</span> <span class="k">else</span> <span class="s2">&quot;variable&quot;</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">component</span><span class="p">))</span>
         <span class="k">return</span> <span class="n">component</span>
+
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span> <span class="nf">__prefetched</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">funValue</span><span class="p">,</span> <span class="n">names</span><span class="p">,</span> <span class="n">fetch</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; provides funValue with the values of the given names fetched at</span>
+<span class="sd">        once, the other names are fetched by funValue as before</span>
+
+<span class="sd">        :param funValue: function of element values: names, default</span>
+<span class="sd">        :type funValue: :obj:`instancemethod`</span>
+<span class="sd">        :param names: element names</span>
+<span class="sd">        :type names: :obj:`list` &lt;:obj:`str`&gt;</span>
+<span class="sd">        :param fetch: function of a dictionary of the existing values of</span>
+<span class="sd">                      the names, e.g. existingDataSources of the database;</span>
+<span class="sd">                      without it nothing is fetched at once</span>
+<span class="sd">        :type fetch: :obj:`instancemethod`</span>
+<span class="sd">        :returns: function of element values</span>
+<span class="sd">        :rtype: :obj:`instancemethod`</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">names</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">names</span><span class="p">))</span>
+        <span class="n">values</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">if</span> <span class="n">names</span> <span class="ow">and</span> <span class="n">fetch</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="c1"># also one name, e.g. used many times; the missing ones are</span>
+                <span class="c1"># reported by funValue</span>
+                <span class="n">values</span> <span class="o">=</span> <span class="n">fetch</span><span class="p">(</span><span class="n">names</span><span class="p">)</span>
+            <span class="k">except</span> <span class="n">NonregisteredDBRecordError</span><span class="p">:</span>
+                <span class="n">values</span> <span class="o">=</span> <span class="p">{}</span>
+
+        <span class="k">def</span> <span class="nf">value</span><span class="p">(</span><span class="n">nms</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">nms</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">values</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">nms</span><span class="p">[</span><span class="mi">0</span><span class="p">]):</span>
+                <span class="k">return</span> <span class="p">[</span><span class="n">values</span><span class="p">[</span><span class="n">nms</span><span class="p">[</span><span class="mi">0</span><span class="p">]]]</span>
+            <span class="k">return</span> <span class="n">funValue</span><span class="p">(</span><span class="n">nms</span><span class="p">,</span> <span class="n">default</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">value</span>
 
     <span class="k">def</span> <span class="nf">__attachVariables</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">component</span><span class="p">,</span> <span class="n">cpvars</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot; attaches variables to component</span>
@@ -1162,11 +1250,17 @@
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__mydb</span><span class="p">:</span>
             <span class="n">cached</span> <span class="o">=</span> <span class="p">[</span><span class="n">nm</span> <span class="k">for</span> <span class="n">nm</span> <span class="ow">in</span> <span class="n">names</span> <span class="k">if</span> <span class="n">nm</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">&quot;__configuration_&quot;</span><span class="p">)]</span>
             <span class="k">if</span> <span class="n">cached</span><span class="p">:</span>
-                <span class="n">allnames</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">dependentComponents</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">names</span><span class="p">)))</span>
+                <span class="n">allnames</span><span class="p">,</span> <span class="n">xmls</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dependentComponents</span><span class="p">(</span>
+                    <span class="nb">list</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">names</span><span class="p">)))</span>
             <span class="k">else</span><span class="p">:</span>
-                <span class="n">allnames</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">dependentComponents</span><span class="p">(</span>
+                <span class="n">allnames</span><span class="p">,</span> <span class="n">xmls</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dependentComponents</span><span class="p">(</span>
                     <span class="nb">list</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__mydb</span><span class="o">.</span><span class="n">mandatory</span><span class="p">()</span> <span class="o">+</span> <span class="n">names</span><span class="p">)))</span>
-            <span class="n">comps</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__mydb</span><span class="o">.</span><span class="n">components</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">allnames</span><span class="p">)))</span>
+            <span class="n">allnames</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">allnames</span><span class="p">))</span>
+            <span class="c1"># fetched by __dependentComponents</span>
+            <span class="k">if</span> <span class="nb">all</span><span class="p">(</span><span class="n">nm</span> <span class="ow">in</span> <span class="n">xmls</span> <span class="k">for</span> <span class="n">nm</span> <span class="ow">in</span> <span class="n">allnames</span><span class="p">):</span>
+                <span class="n">comps</span> <span class="o">=</span> <span class="p">[</span><span class="n">xmls</span><span class="p">[</span><span class="n">nm</span><span class="p">]</span> <span class="k">for</span> <span class="n">nm</span> <span class="ow">in</span> <span class="n">allnames</span><span class="p">]</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">comps</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__mydb</span><span class="o">.</span><span class="n">components</span><span class="p">(</span><span class="n">allnames</span><span class="p">)</span>
             <span class="n">xml</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__merge</span><span class="p">(</span><span class="n">comps</span><span class="p">,</span> <span class="n">skip</span><span class="o">=</span><span class="n">withVariables</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">withVariables</span><span class="p">:</span>
                 <span class="n">xml</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__attachDataSources</span><span class="p">(</span>

@@ -106,9 +106,6 @@ class XMLConfigurator(object):
         #: (:class:`nxsconfigserver.MYSQLDataBase.MYSQLDataBase`) \
         #:        instance of MYSQLDataBase
         self.__mydb = MyDB(streams=self._streams)
-        #: (:obj:`dict` <:obj:`str`, :obj:`str`>) components fetched by
-        #:    dependentComponents for __mergeVars
-        self.__cpcache = {}
 
         #: (:obj:`str`) datasource label
         self.__dsLabel = "datasources"
@@ -506,31 +503,49 @@ class XMLConfigurator(object):
         :returns: list of depending components
         :rtype: :obj:`list` <:obj:`str`>
         """
+        return self.__dependentComponents(names, deps)[0]
+
+    def __dependentComponents(self, names, deps=None, xmls=None):
+        """ provides dependent components and their xml
+
+        :param names: component names to check
+        :type names: :obj:`list` <:obj:`str`>
+        :param deps: dictionery with dependent components
+        :type deps: :obj:`dict` <:obj:`str`, :obj:`str`>
+        :param xmls: dictionery with xml of the fetched components
+        :type xmls: :obj:`dict` <:obj:`str`, :obj:`str`>
+        :returns: list of depending components and the xml of the fetched
+                  components
+        :rtype: (:obj:`list` <:obj:`str`>,
+                 :obj:`dict` <:obj:`str`, :obj:`str`>)
+        """
         dps = deps if deps else {}
-        if deps is None:
+        if xmls is None:
             # the components fetched level by level, with a query for each
             # level, not for each component
             xmls = {}
             level = list(dict.fromkeys(names))
             while level:
-                for nm, xml in zip(level, self.__mydb.components(level)):
-                    xmls[nm] = xml
+                fetched = self.__mydb.components(level)
+                if len(fetched) != len(level):
+                    # e.g. without an open database: as before
+                    break
+                xmls.update(zip(level, fetched))
                 level = list(dict.fromkeys(
-                    dn for nm in level if xmls[nm]
+                    dn for nm in level if xmls.get(nm)
                     for dn in self.__findElements(xmls[nm], self.__cpLabel)
                     if dn not in xmls))
-            self.__cpcache = xmls
         for nm in names:
             if nm not in dps:
                 dps[nm] = []
-                if nm in self.__cpcache:
-                    cpl = [self.__cpcache[nm]]
+                if nm in xmls:
+                    cpl = [xmls[nm]]
                 else:
                     cpl = self.__mydb.components([nm])
                 if cpl and cpl[0]:
                     dps[nm] = self.__findElements(cpl[0], self.__cpLabel)
-                    self.dependentComponents(dps[nm], dps)
-        return list(dps.keys())
+                    self.__dependentComponents(dps[nm], dps, xmls)
+        return list(dps.keys()), xmls
 
     def dataSources(self, names, _=None):
         """ fetches the required datasources
@@ -789,7 +804,9 @@ class XMLConfigurator(object):
             keys = set(keys)
             funValue = self.__prefetched(
                 funValue, [nm for nm in self.__findElements(
-                    component, label, rechars=r"[\w.]+") if nm in keys])
+                    component, label, rechars=r"[\w.]+") if nm in keys],
+                getattr(self.__mydb, "existingDataSources", None)
+                if tag == "datasource" else None)
         dscache = {}
         index = component.find("$%s%s" % (label, self.__delimiter))
         while index != -1:
@@ -887,14 +904,17 @@ class XMLConfigurator(object):
         return component
 
     @classmethod
-    def __prefetched(cls, funValue, names):
+    def __prefetched(cls, funValue, names, fetch=None):
         """ provides funValue with the values of the given names fetched at
-        once, the other names are fetched by funValue
+        once, the other names are fetched by funValue as before
 
         :param funValue: function of element values: names, default
         :type funValue: :obj:`instancemethod`
         :param names: element names
         :type names: :obj:`list` <:obj:`str`>
+        :param fetch: function of a dictionary of the existing values of
+                      the names, e.g. existingDataSources of the database
+        :type fetch: :obj:`instancemethod`
         :returns: function of element values
         :rtype: :obj:`instancemethod`
         """
@@ -902,9 +922,15 @@ class XMLConfigurator(object):
         values = {}
         if len(names) > 1:
             try:
-                values = dict(zip(names, funValue(names, None)))
+                if fetch is not None:
+                    # the missing ones are reported by funValue
+                    values = fetch(names)
+                else:
+                    values = dict(zip(names, funValue(names, None)))
+            except NonregisteredDBRecordError:
+                values = {}
             except Exception:
-                # e.g. a missing one, reported by funValue of the name
+                # e.g. a database error: reported by funValue as before
                 values = {}
 
         def value(nms, default=None):
@@ -1011,17 +1037,17 @@ class XMLConfigurator(object):
         if self.__mydb:
             cached = [nm for nm in names if nm.startswith("__configuration_")]
             if cached:
-                allnames = self.dependentComponents(list(set(names)))
+                allnames, xmls = self.__dependentComponents(
+                    list(set(names)))
             else:
-                allnames = self.dependentComponents(
+                allnames, xmls = self.__dependentComponents(
                     list(set(self.__mydb.mandatory() + names)))
             allnames = list(set(allnames))
-            # fetched by dependentComponents
-            if all(nm in self.__cpcache for nm in allnames):
-                comps = [self.__cpcache[nm] for nm in allnames]
+            # fetched by __dependentComponents
+            if all(nm in xmls for nm in allnames):
+                comps = [xmls[nm] for nm in allnames]
             else:
                 comps = self.__mydb.components(allnames)
-            self.__cpcache = {}
             xml = self.__merge(comps, skip=withVariables)
             if withVariables:
                 xml = self.__attachDataSources(

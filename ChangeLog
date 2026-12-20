@@ -9,6 +9,9 @@
 	* tests of the sibling merging and of the batched queries without a database (Batch_test)
 	* database errors of the datasources of a component reported, not swallowed
 	* Merger: the texts of the component definitions merged once each
+	* configuration directory without MySQL (#63): FileDataBase, selected by a directory in JSONSettings, e.g. {"directory": "/var/lib/nxsconfigserver"}
+	* MYSQLDataBase: MySQLdb or pymysql only needed for MySQL databases
+	* tools/copyConfiguration.py: copies a configuration between MySQL databases and configuration directories
 	* tagged as v2.29.0
 
 2026-12-01 Jan Kotanski <jankotan@gmail.com>

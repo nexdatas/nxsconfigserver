@@ -48,7 +48,8 @@ class NXSConfigServer(tango.LatestDeviceImpl):
 
     """   NXSConfigServer Class Description:
 
-    :brief: Configuration Server based on MySQL database.
+    :brief: Configuration Server based on MySQL database
+            or on a configuration directory.
             Device States Description:
             DevState.OPEN -     Open connection to the database,
             DevState.ON -       Server is ON,
@@ -1396,9 +1397,11 @@ class NXSConfigServerClass(tango.DeviceClass):
           tango.SCALAR,
           tango.READ_WRITE],
          {
-             'label': "Arguments of MySQLdb.connect(...)",
+             'label': "Arguments of MySQLdb.connect(...) or directory",
              'description': "The JSON string with parameters of "
-             "MySQLdb.connect(...).",
+             "MySQLdb.connect(...), or with a directory, e.g. "
+             "{\"directory\": \"/var/lib/nxsconfigserver\"}, of "
+             "a configuration directory without MySQL.",
              'Memorized': "true",
              'Display level': tango.DispLevel.EXPERT,
         }],

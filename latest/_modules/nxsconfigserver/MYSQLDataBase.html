@@ -54,6 +54,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../nxsconfigserver.html#submodules">Submodules</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../nxsconfigserver.html#module-nxsconfigserver.ComponentParser">nxsconfigserver.ComponentParser module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../nxsconfigserver.html#module-nxsconfigserver.Errors">nxsconfigserver.Errors module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../nxsconfigserver.html#module-nxsconfigserver.FileDataBase">nxsconfigserver.FileDataBase module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../nxsconfigserver.html#module-nxsconfigserver.MYSQLDataBase">nxsconfigserver.MYSQLDataBase module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../nxsconfigserver.html#module-nxsconfigserver.Merger">nxsconfigserver.Merger module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../nxsconfigserver.html#module-nxsconfigserver.NXSConfigServer">nxsconfigserver.NXSConfigServer module</a></li>
@@ -154,8 +155,12 @@
 <span class="k">try</span><span class="p">:</span>
     <span class="kn">import</span> <span class="nn">MySQLdb</span>
 <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
-    <span class="kn">import</span> <span class="nn">pymysql</span> <span class="k">as</span> <span class="nn">MySQLdb</span>
-    <span class="n">MySQLdb</span><span class="o">.</span><span class="n">install_as_MySQLdb</span><span class="p">()</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="kn">import</span> <span class="nn">pymysql</span> <span class="k">as</span> <span class="nn">MySQLdb</span>
+        <span class="n">MySQLdb</span><span class="o">.</span><span class="n">install_as_MySQLdb</span><span class="p">()</span>
+    <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
+        <span class="c1"># e.g. only with a configuration directory, i.e. FileDataBase</span>
+        <span class="n">MySQLdb</span> <span class="o">=</span> <span class="kc">None</span>
 
 
 <span class="kn">from</span> <span class="nn">.Errors</span> <span class="kn">import</span> <span class="n">NonregisteredDBRecordError</span>
@@ -200,6 +205,9 @@
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_streams</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_streams</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
                 <span class="s2">&quot;MYSQLDataBase::connect() - connect: </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">args</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">MySQLdb</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span>
+                <span class="s2">&quot;MYSQLDataBase: neither MySQLdb nor pymysql is installed&quot;</span><span class="p">)</span>
         <span class="n">argstr</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">args</span><span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__argstr</span> <span class="o">==</span> <span class="n">argstr</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">__db</span><span class="o">.</span><span class="n">open</span><span class="p">:</span>
             <span class="k">try</span><span class="p">:</span>
@@ -746,10 +754,10 @@
                     <span class="n">cursor</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
                         <span class="s2">&quot;delete from components where name = &#39;</span><span class="si">%s</span><span class="s2">&#39;;&quot;</span>
                         <span class="o">%</span> <span class="bp">self</span><span class="o">.</span><span class="n">__escape</span><span class="p">(</span><span class="n">name</span><span class="p">))</span>
-
-                    <span class="bp">self</span><span class="o">.</span><span class="n">__db</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
+                <span class="c1"># the revision in the same transaction</span>
                 <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">isInternal</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
                     <span class="bp">self</span><span class="o">.</span><span class="n">__incRevision</span><span class="p">(</span><span class="n">cursor</span><span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">__db</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
                 <span class="n">cursor</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
             <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">__db</span><span class="o">.</span><span class="n">rollback</span><span class="p">()</span>
@@ -823,8 +831,8 @@
                     <span class="n">cursor</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
                         <span class="s2">&quot;update components set mandatory = 1 where &quot;</span>
                         <span class="s2">&quot;name = &#39;</span><span class="si">%s</span><span class="s2">&#39;;&quot;</span> <span class="o">%</span> <span class="bp">self</span><span class="o">.</span><span class="n">__escape</span><span class="p">(</span><span class="n">name</span><span class="p">))</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">__db</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
                     <span class="bp">self</span><span class="o">.</span><span class="n">__incRevision</span><span class="p">(</span><span class="n">cursor</span><span class="p">)</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">__db</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
                 <span class="k">else</span><span class="p">:</span>
                     <span class="bp">self</span><span class="o">.</span><span class="n">__db</span><span class="o">.</span><span class="n">rollback</span><span class="p">()</span>
                 <span class="n">cursor</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
@@ -861,9 +869,8 @@
                     <span class="n">cursor</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
                         <span class="s2">&quot;update components set mandatory = 0 where &quot;</span>
                         <span class="s2">&quot;name = &#39;</span><span class="si">%s</span><span class="s2">&#39;;&quot;</span> <span class="o">%</span> <span class="bp">self</span><span class="o">.</span><span class="n">__escape</span><span class="p">(</span><span class="n">name</span><span class="p">))</span>
-
-                    <span class="bp">self</span><span class="o">.</span><span class="n">__db</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
                     <span class="bp">self</span><span class="o">.</span><span class="n">__incRevision</span><span class="p">(</span><span class="n">cursor</span><span class="p">)</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">__db</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
                 <span class="k">else</span><span class="p">:</span>
                     <span class="bp">self</span><span class="o">.</span><span class="n">__db</span><span class="o">.</span><span class="n">rollback</span><span class="p">()</span>
 
@@ -931,9 +938,9 @@
                     <span class="n">cursor</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
                         <span class="s2">&quot;delete from datasources where name = &#39;</span><span class="si">%s</span><span class="s2">&#39;;&quot;</span>
                         <span class="o">%</span> <span class="bp">self</span><span class="o">.</span><span class="n">__escape</span><span class="p">(</span><span class="n">name</span><span class="p">))</span>
-
-                    <span class="bp">self</span><span class="o">.</span><span class="n">__db</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
+                <span class="c1"># the revision in the same transaction</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">__incRevision</span><span class="p">(</span><span class="n">cursor</span><span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">__db</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
                 <span class="n">cursor</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
             <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">__db</span><span class="o">.</span><span class="n">rollback</span><span class="p">()</span>

@@ -54,6 +54,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../nxsconfigserver.html#submodules">Submodules</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../nxsconfigserver.html#module-nxsconfigserver.ComponentParser">nxsconfigserver.ComponentParser module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../nxsconfigserver.html#module-nxsconfigserver.Errors">nxsconfigserver.Errors module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../nxsconfigserver.html#module-nxsconfigserver.FileDataBase">nxsconfigserver.FileDataBase module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../nxsconfigserver.html#module-nxsconfigserver.MYSQLDataBase">nxsconfigserver.MYSQLDataBase module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../nxsconfigserver.html#module-nxsconfigserver.Merger">nxsconfigserver.Merger module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../nxsconfigserver.html#module-nxsconfigserver.NXSConfigServer">nxsconfigserver.NXSConfigServer module</a></li>
@@ -156,6 +157,7 @@
 <span class="kn">from</span> <span class="nn">lxml</span> <span class="kn">import</span> <span class="n">etree</span>
 
 <span class="kn">from</span> <span class="nn">.MYSQLDataBase</span> <span class="kn">import</span> <span class="n">MYSQLDataBase</span> <span class="k">as</span> <span class="n">MyDB</span>
+<span class="kn">from</span> <span class="nn">.FileDataBase</span> <span class="kn">import</span> <span class="n">FileDataBase</span>
 <span class="kn">from</span> <span class="nn">.ComponentParser</span> <span class="kn">import</span> <span class="n">ComponentHandler</span>
 <span class="kn">from</span> <span class="nn">.Merger</span> <span class="kn">import</span> <span class="n">Merger</span>
 <span class="kn">from</span> <span class="nn">.Errors</span> <span class="kn">import</span> <span class="n">NonregisteredDBRecordError</span><span class="p">,</span> <span class="n">WrongXMLError</span><span class="p">,</span> <span class="n">WrongJSONError</span>
@@ -233,8 +235,9 @@
         <span class="c1">#: (:obj:`str`) XML variables</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">__parameters</span> <span class="o">=</span> <span class="p">{}</span>
 
-        <span class="c1">#: (:class:`nxsconfigserver.MYSQLDataBase.MYSQLDataBase`) \</span>
-        <span class="c1">#:        instance of MYSQLDataBase</span>
+        <span class="c1">#: (:class:`nxsconfigserver.MYSQLDataBase.MYSQLDataBase` or</span>
+        <span class="c1">#:    :class:`nxsconfigserver.FileDataBase.FileDataBase`) \</span>
+        <span class="c1">#:        instance of the database, selected by open()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">__mydb</span> <span class="o">=</span> <span class="n">MyDB</span><span class="p">(</span><span class="n">streams</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_streams</span><span class="p">)</span>
 
         <span class="c1">#: (:obj:`str`) datasource label</span>
@@ -419,7 +422,12 @@
     <span class="k">def</span> <span class="nf">open</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot; opens database connection</span>
 
-<span class="sd">        :brief: It opens connection to the give database by JSON string</span>
+<span class="sd">        :brief: It opens connection to the give database by JSON string:</span>
+<span class="sd">                the MySQL database of MySQLdb connect arguments, e.g.</span>
+<span class="sd">                {&quot;database&quot;: &quot;nxsconfig&quot;, &quot;read_default_file&quot;: &quot;/etc/my.cnf&quot;},</span>
+<span class="sd">                or with a &quot;directory&quot;, e.g. {&quot;directory&quot;:</span>
+<span class="sd">                &quot;/var/lib/nxsconfigserver&quot;}, the configuration directory</span>
+<span class="sd">                (FileDataBase), without MySQL</span>
 <span class="sd">        &quot;&quot;&quot;</span>
         <span class="n">args</span> <span class="o">=</span> <span class="p">{}</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_streams</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;XMLConfigurator::open() - Open connection&quot;</span><span class="p">)</span>
@@ -431,7 +439,17 @@
         <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_streams</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;</span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">args</span><span class="p">)</span>
             <span class="n">args</span> <span class="o">=</span> <span class="p">{}</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">__mydb</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">args</span><span class="p">)</span></div>
+        <span class="n">backend</span> <span class="o">=</span> <span class="n">FileDataBase</span> <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;directory&quot;</span><span class="p">)</span> <span class="k">else</span> <span class="n">MyDB</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__mydb</span><span class="p">,</span> <span class="n">backend</span><span class="p">)</span> <span class="ow">and</span> <span class="n">backend</span> <span class="ow">is</span> <span class="n">MyDB</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">__mydb</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">args</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="c1"># switched only after a successful connect, e.g. not to a</span>
+            <span class="c1"># directory which cannot be created</span>
+            <span class="n">mydb</span> <span class="o">=</span> <span class="n">backend</span><span class="p">(</span><span class="n">streams</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_streams</span><span class="p">)</span>
+            <span class="n">mydb</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">args</span><span class="p">)</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__mydb</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">__mydb</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">__mydb</span> <span class="o">=</span> <span class="n">mydb</span></div>
 
 
 <div class="viewcode-block" id="XMLConfigurator.close">

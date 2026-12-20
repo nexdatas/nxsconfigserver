@@ -54,6 +54,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../nxsconfigserver.html#submodules">Submodules</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../nxsconfigserver.html#module-nxsconfigserver.ComponentParser">nxsconfigserver.ComponentParser module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../nxsconfigserver.html#module-nxsconfigserver.Errors">nxsconfigserver.Errors module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../nxsconfigserver.html#module-nxsconfigserver.FileDataBase">nxsconfigserver.FileDataBase module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../nxsconfigserver.html#module-nxsconfigserver.MYSQLDataBase">nxsconfigserver.MYSQLDataBase module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../nxsconfigserver.html#module-nxsconfigserver.Merger">nxsconfigserver.Merger module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../nxsconfigserver.html#module-nxsconfigserver.NXSConfigServer">nxsconfigserver.NXSConfigServer module</a></li>
@@ -178,7 +179,8 @@
 
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;   NXSConfigServer Class Description:</span>
 
-<span class="sd">    :brief: Configuration Server based on MySQL database.</span>
+<span class="sd">    :brief: Configuration Server based on MySQL database</span>
+<span class="sd">            or on a configuration directory.</span>
 <span class="sd">            Device States Description:</span>
 <span class="sd">            DevState.OPEN -     Open connection to the database,</span>
 <span class="sd">            DevState.ON -       Server is ON,</span>
@@ -1790,9 +1792,11 @@
           <span class="n">tango</span><span class="o">.</span><span class="n">SCALAR</span><span class="p">,</span>
           <span class="n">tango</span><span class="o">.</span><span class="n">READ_WRITE</span><span class="p">],</span>
          <span class="p">{</span>
-             <span class="s1">&#39;label&#39;</span><span class="p">:</span> <span class="s2">&quot;Arguments of MySQLdb.connect(...)&quot;</span><span class="p">,</span>
+             <span class="s1">&#39;label&#39;</span><span class="p">:</span> <span class="s2">&quot;Arguments of MySQLdb.connect(...) or directory&quot;</span><span class="p">,</span>
              <span class="s1">&#39;description&#39;</span><span class="p">:</span> <span class="s2">&quot;The JSON string with parameters of &quot;</span>
-             <span class="s2">&quot;MySQLdb.connect(...).&quot;</span><span class="p">,</span>
+             <span class="s2">&quot;MySQLdb.connect(...), or with a directory, e.g. &quot;</span>
+             <span class="s2">&quot;{</span><span class="se">\&quot;</span><span class="s2">directory</span><span class="se">\&quot;</span><span class="s2">: </span><span class="se">\&quot;</span><span class="s2">/var/lib/nxsconfigserver</span><span class="se">\&quot;</span><span class="s2">}, of &quot;</span>
+             <span class="s2">&quot;a configuration directory without MySQL.&quot;</span><span class="p">,</span>
              <span class="s1">&#39;Memorized&#39;</span><span class="p">:</span> <span class="s2">&quot;true&quot;</span><span class="p">,</span>
              <span class="s1">&#39;Display level&#39;</span><span class="p">:</span> <span class="n">tango</span><span class="o">.</span><span class="n">DispLevel</span><span class="o">.</span><span class="n">EXPERT</span><span class="p">,</span>
         <span class="p">}],</span>

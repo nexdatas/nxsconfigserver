@@ -56,6 +56,7 @@
 <li class="toctree-l2"><a class="reference internal" href="nxsconfigserver.html#submodules">Submodules</a></li>
 <li class="toctree-l2"><a class="reference internal" href="nxsconfigserver.html#module-nxsconfigserver.ComponentParser">nxsconfigserver.ComponentParser module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="nxsconfigserver.html#module-nxsconfigserver.Errors">nxsconfigserver.Errors module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nxsconfigserver.html#module-nxsconfigserver.FileDataBase">nxsconfigserver.FileDataBase module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="nxsconfigserver.html#module-nxsconfigserver.MYSQLDataBase">nxsconfigserver.MYSQLDataBase module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="nxsconfigserver.html#module-nxsconfigserver.Merger">nxsconfigserver.Merger module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="nxsconfigserver.html#module-nxsconfigserver.NXSConfigServer">nxsconfigserver.NXSConfigServer module</a></li>
@@ -89,7 +90,10 @@
 </li>
 </ul>
 </li>
-<li><a class="reference internal" href="#description">Description</a></li>
+<li><a class="reference internal" href="#description">Description</a><ul>
+<li><a class="reference internal" href="#configuration-directory">Configuration directory</a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#client-code">Client code</a></li>
 <li><a class="reference internal" href="#configuration-variables">Configuration Variables</a></li>
 <li><a class="reference internal" href="#contents">Contents:</a></li>
@@ -143,7 +147,10 @@
 </li>
 </ul>
 </li>
-<li><a class="reference internal" href="#description">Description</a></li>
+<li><a class="reference internal" href="#description">Description</a><ul>
+<li><a class="reference internal" href="#configuration-directory">Configuration directory</a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#client-code">Client code</a></li>
 <li><a class="reference internal" href="#configuration-variables">Configuration Variables</a></li>
 <li><a class="reference internal" href="#contents">Contents:</a></li>
@@ -177,7 +184,7 @@
 <a class="reference external" href="https://pypi.python.org/pypi/nxsconfigserver/"><img alt="" src="https://img.shields.io/pypi/pyversions/nxsconfigserver.svg" /></a></p>
 <p>Authors: Jan Kotanski, Eugen Wintersberger, Halil Pasic</p>
 <p>NeXuS Configuration Server is a Tango Server with its implementation based
-on a MySQL database. It allows to store XML configuration datasources
+on a MySQL database or on a configuration directory. It allows to store XML configuration datasources
 and components. It also gives possibility to select mandatory components
 and perform the process of component merging.</p>
 <p>Tango Server API: <a class="reference external" href="https://nexdatas.github.io/nxsconfigserver/stable/doc_html">https://nexdatas.github.io/nxsconfigserver/stable/doc_html</a></p>
@@ -190,7 +197,8 @@ and perform the process of component merging.</p>
 <h2>Installation<a class="headerlink" href="#installation" title="Link to this heading">¶</a></h2>
 <p>Install the dependencies:</p>
 <div class="line-block">
-<div class="line">MySQLdb, PyTango, sphinx</div>
+<div class="line">MySQLdb (or pymysql, not needed with a configuration directory),</div>
+<div class="line">PyTango, lxml, sphinx</div>
 </div>
 <section id="from-sources">
 <h3>From sources<a class="headerlink" href="#from-sources" title="Link to this heading">¶</a></h3>
@@ -291,6 +299,44 @@ all required and dependent components, connected to them datasources and
 provided values of the variables. As a result it returns a single XML string.
 This XML string can be pass directly into the dedicated Tango Data Writer
 attribute.</p>
+<section id="configuration-directory">
+<h2>Configuration directory<a class="headerlink" href="#configuration-directory" title="Link to this heading">¶</a></h2>
+<p>Instead of a MySQL database the configuration can be stored in a directory,
+e.g. for tests, containers or small setups without a MySQL server. It is
+selected by a <code class="docutils literal notranslate"><span class="pre">directory</span></code> in JSONSettings</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">cnfServer</span><span class="o">.</span><span class="n">JSONSettings</span> <span class="o">=</span> <span class="s1">&#39;{&quot;directory&quot;: &quot;/var/lib/nxsconfigserver&quot;}&#39;</span>
+<span class="n">cnfServer</span><span class="o">.</span><span class="n">Open</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>The directory is created if it does not exist, with the layout</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">&lt;directory&gt;/components/&lt;name&gt;.xml</span>
+<span class="go">&lt;directory&gt;/datasources/&lt;name&gt;.ds.xml</span>
+<span class="go">&lt;directory&gt;/selections/&lt;name&gt;.json</span>
+<span class="go">&lt;directory&gt;/mandatory.json      # list of the mandatory components</span>
+<span class="go">&lt;directory&gt;/revision            # configuration revision</span>
+</pre></div>
+</div>
+<p>so that the files can be versioned with git, and components and
+datasources created as files, e.g. by <code class="docutils literal notranslate"><span class="pre">nxscreate</span></code>, can be copied into it.
+The names are percent-encoded in the file names apart from letters,
+digits and <code class="docutils literal notranslate"><span class="pre">_-.~</span></code>, e.g. <code class="docutils literal notranslate"><span class="pre">a/b</span></code> as <code class="docutils literal notranslate"><span class="pre">a%2Fb</span></code>. The files are written
+atomically and the changes are serialized by a lock of
+<code class="docutils literal notranslate"><span class="pre">&lt;directory&gt;/.lock</span></code>, so that the server and tools can use the directory
+at the same time; it has to be on a local filesystem, as the locks of
+network filesystems are not reliable, and used by one server.</p>
+<p>Files changed outside the server, e.g. by <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">pull</span></code> or copied, do not
+change the revision, i.e. the <code class="docutils literal notranslate"><span class="pre">Version</span></code> attribute, by which clients
+cache the configuration: increase the number in <code class="docutils literal notranslate"><span class="pre">&lt;directory&gt;/revision</span></code>
+as well. Their names have to be encoded as above, e.g. <code class="docutils literal notranslate"><span class="pre">my%20comp.xml</span></code>
+for <code class="docutils literal notranslate"><span class="pre">my</span> <span class="pre">comp</span></code>; other files are skipped with a warning.</p>
+<p>A configuration is copied between a MySQL database and a directory, in
+both directions, with</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">tools/copyConfiguration.py \</span>
+<span class="go">    &#39;{&quot;database&quot;: &quot;nxsconfig&quot;, &quot;read_default_file&quot;: &quot;/etc/my.cnf&quot;}&#39; \</span>
+<span class="go">    &#39;{&quot;directory&quot;: &quot;/var/lib/nxsconfigserver&quot;}&#39;</span>
+</pre></div>
+</div>
+</section>
 </section>
 <section id="client-code">
 <h1>Client code<a class="headerlink" href="#client-code" title="Link to this heading">¶</a></h1>
@@ -567,6 +613,37 @@ Let’s consider two following components:</p>
 <li class="toctree-l3"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.Errors.UndefinedTagError"><code class="docutils literal notranslate"><span class="pre">UndefinedTagError</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.Errors.WrongJSONError"><code class="docutils literal notranslate"><span class="pre">WrongJSONError</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.Errors.WrongXMLError"><code class="docutils literal notranslate"><span class="pre">WrongXMLError</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="nxsconfigserver.html#module-nxsconfigserver.FileDataBase">nxsconfigserver.FileDataBase module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase"><code class="docutils literal notranslate"><span class="pre">FileDataBase</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.availableComponents"><code class="docutils literal notranslate"><span class="pre">FileDataBase.availableComponents()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.availableDataSources"><code class="docutils literal notranslate"><span class="pre">FileDataBase.availableDataSources()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.availableSelections"><code class="docutils literal notranslate"><span class="pre">FileDataBase.availableSelections()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.close"><code class="docutils literal notranslate"><span class="pre">FileDataBase.close()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.components"><code class="docutils literal notranslate"><span class="pre">FileDataBase.components()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.connect"><code class="docutils literal notranslate"><span class="pre">FileDataBase.connect()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.dataSources"><code class="docutils literal notranslate"><span class="pre">FileDataBase.dataSources()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.decode"><code class="docutils literal notranslate"><span class="pre">FileDataBase.decode()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.deleteComponent"><code class="docutils literal notranslate"><span class="pre">FileDataBase.deleteComponent()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.deleteDataSource"><code class="docutils literal notranslate"><span class="pre">FileDataBase.deleteDataSource()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.deleteSelection"><code class="docutils literal notranslate"><span class="pre">FileDataBase.deleteSelection()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.directory"><code class="docutils literal notranslate"><span class="pre">FileDataBase.directory</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.encode"><code class="docutils literal notranslate"><span class="pre">FileDataBase.encode()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.existingDataSources"><code class="docutils literal notranslate"><span class="pre">FileDataBase.existingDataSources()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.isInternal"><code class="docutils literal notranslate"><span class="pre">FileDataBase.isInternal()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.mandatory"><code class="docutils literal notranslate"><span class="pre">FileDataBase.mandatory()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.selections"><code class="docutils literal notranslate"><span class="pre">FileDataBase.selections()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.setMandatory"><code class="docutils literal notranslate"><span class="pre">FileDataBase.setMandatory()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.storeComponent"><code class="docutils literal notranslate"><span class="pre">FileDataBase.storeComponent()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.storeDataSource"><code class="docutils literal notranslate"><span class="pre">FileDataBase.storeDataSource()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.storeSelection"><code class="docutils literal notranslate"><span class="pre">FileDataBase.storeSelection()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.unsetMandatory"><code class="docutils literal notranslate"><span class="pre">FileDataBase.unsetMandatory()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.version"><code class="docutils literal notranslate"><span class="pre">FileDataBase.version()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.FileDataBase.KINDS"><code class="docutils literal notranslate"><span class="pre">KINDS</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.FileDataBase.MAXNAME"><code class="docutils literal notranslate"><span class="pre">MAXNAME</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="nxsconfigserver.html#module-nxsconfigserver.MYSQLDataBase">nxsconfigserver.MYSQLDataBase module</a><ul>

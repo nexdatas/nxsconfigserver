@@ -116,6 +116,50 @@ class FileDataBaseTest(unittest.TestCase):
         self.assertEqual(self.db.availableComponents(), ["ok x"])
         self.assertEqual(self.db.components(["ok x"]), ["<definition/>"])
 
+    def test_wrong_revision(self):
+        with open(os.path.join(self.dir, "revision"), "w") as fl:
+            fl.write("12a")
+        self.assertRaisesRegex(NonregisteredDBRecordError, "Wrong revision",
+                               self.db.storeComponent, "x", "<definition/>")
+        # nothing changed
+        self.assertEqual(self.db.availableComponents(), [])
+
+    def test_wrong_mandatory(self):
+        self.db.storeComponent("a", "<definition/>")
+        for text in ('["a",]', '{"a": 1}'):
+            with open(os.path.join(self.dir, "mandatory.json"), "w") as fl:
+                fl.write(text)
+            self.assertRaisesRegex(NonregisteredDBRecordError, "Wrong",
+                                   self.db.deleteComponent, "a")
+            self.assertRaises(NonregisteredDBRecordError,
+                              self.db.setMandatory, "a")
+            self.assertEqual(self.db.availableComponents(), ["a"])
+
+    def test_stale_mandatory(self):
+        self.db.storeComponent("det", "<definition/>")
+        self.db.setMandatory("det")
+        # removed outside the server, e.g. by git rm
+        os.unlink(os.path.join(self.dir, "components", "det.xml"))
+        self.db.storeComponent("det", "<definition>new</definition>")
+        self.assertEqual(self.db.mandatory(), [])
+
+    def test_not_files(self):
+        os.mkdir(os.path.join(self.dir, "components", "old.xml"))
+        self.assertEqual(self.db.availableComponents(), [])
+        self.assertRaises(NonregisteredDBRecordError,
+                          self.db.components, ["old"])
+
+    def test_lock_mode(self):
+        os.chmod(os.path.join(self.dir, "revision"), 0o664)
+        os.unlink(os.path.join(self.dir, ".lock"))
+        mask = os.umask(0o077)
+        try:
+            self.db.storeComponent("a", "<definition/>")
+        finally:
+            os.umask(mask)
+        self.assertEqual(
+            os.stat(os.path.join(self.dir, ".lock")).st_mode & 0o444, 0o444)
+
     def test_long_names(self):
         name = "/" * 100
         self.assertRaises(NonregisteredDBRecordError,

@@ -102,6 +102,8 @@ class FileDataBase(object):
         """
         #: (:obj:`str`) configuration directory
         self.__dir = None
+        #: (:obj:`set` <:obj:`str`>) skipped files, reported once
+        self.__warned = set()
         #: (:class:`StreamSet` or :class:`tango.LatestDeviceImpl`) stream set
         self._streams = streams
 
@@ -238,7 +240,7 @@ class FileDataBase(object):
         try:
             with open(path, encoding="utf-8", newline="") as fl:
                 return fl.read()
-        except (FileNotFoundError, NotADirectoryError):
+        except (FileNotFoundError, NotADirectoryError, IsADirectoryError):
             return None
 
     @classmethod
@@ -299,6 +301,14 @@ class FileDataBase(object):
             # flock works also on a read-only descriptor, e.g. of a file
             # of another user
             fd = os.open(path, os.O_RDONLY | os.O_CREAT, 0o666 & ~_umask())
+            try:
+                # readable by the users of the revision file, e.g. of a
+                # group, also with umask 077 of the server
+                mode = os.stat(self.__path("revision")).st_mode & 0o444
+                if os.fstat(fd).st_mode & 0o444 != mode:
+                    os.fchmod(fd, (os.fstat(fd).st_mode & 0o7777) | mode)
+            except OSError:
+                pass
         except OSError:
             fd = os.open(path, os.O_RDONLY)
         try:
@@ -310,11 +320,27 @@ class FileDataBase(object):
         finally:
             os.close(fd)
 
-    def __incRevision(self):
-        """ increases revision number, within the lock
+    def __revision(self):
+        """ the revision number, checked before any change, within the lock
+
+        :returns: revision number
+        :rtype: :obj:`int`
         """
         rev = (self.__read(self.__path("revision")) or "0").strip()
-        self.__write(self.__path("revision"), str(int(rev or 0) + 1))
+        try:
+            return int(rev or 0)
+        except ValueError:
+            raise NonregisteredDBRecordError(
+                "Wrong revision %r in %s, nothing changed"
+                % (rev, self.__path("revision")))
+
+    def __incRevision(self, rev):
+        """ increases revision number, within the lock
+
+        :param rev: the revision number read by __revision before the change
+        :type rev: :obj:`int`
+        """
+        self.__write(self.__path("revision"), str(rev + 1))
 
     def version(self):
         """ provides DB configuration version
@@ -426,7 +452,8 @@ class FileDataBase(object):
         except FileNotFoundError:
             return []
         for fname in fnames:
-            if fname.startswith(".") or not fname.endswith(suffix):
+            if fname.startswith(".") or not fname.endswith(suffix) or \
+                    not os.path.isfile(self.__path(sub, fname)):
                 continue
             name = self.decode(fname[:-len(suffix)])
             try:
@@ -435,7 +462,8 @@ class FileDataBase(object):
                 canonical = False
             if not canonical:
                 # e.g. "my comp.xml" copied by hand, read as my%20comp.xml
-                if self._streams:
+                if self._streams and fname not in self.__warned:
+                    self.__warned.add(fname)
                     self._streams.warn(
                         "FileDataBase: %s skipped, the name has to be "
                         "encoded as %s" % (fname, quote(name, safe="")))
@@ -482,10 +510,20 @@ class FileDataBase(object):
         self.__connected()
         path = self.__file(kind, name)
         with self.__lock():
-            if self.__read(path) != text:
+            old = self.__read(path)
+            if old != text:
+                # checked before any change
+                rev = self.__revision() if revision else None
+                mandatory = self.__mandatory() \
+                    if kind == "components" else []
                 self.__write(path, text)
+                if old is None and name in mandatory:
+                    # a new component is not mandatory, e.g. a stale entry
+                    # of one removed outside the server
+                    self.__setMandatory(
+                        [nm for nm in mandatory if nm != name])
                 if revision:
-                    self.__incRevision()
+                    self.__incRevision(rev)
 
     def storeComponent(self, name, xml):
         """ stores the given component
@@ -533,7 +571,18 @@ class FileDataBase(object):
         :rtype: :obj:`list` <:obj:`str`>
         """
         text = self.__read(self.__path("mandatory.json"))
-        return list(json.loads(text)) if text and text.strip() else []
+        if not text or not text.strip():
+            return []
+        try:
+            names = json.loads(text)
+        except ValueError as e:
+            names = e
+        if not isinstance(names, list) or \
+                not all(isinstance(nm, str) for nm in names):
+            raise NonregisteredDBRecordError(
+                "Wrong %s, not a JSON list of names (%s), nothing changed"
+                % (self.__path("mandatory.json"), names))
+        return names
 
     def __setMandatory(self, names):
         """ stores the mandatory components
@@ -541,8 +590,11 @@ class FileDataBase(object):
         :param names: list of mandatory components
         :type names: :obj:`list` <:obj:`str`>
         """
+        # without stale names, e.g. of components removed outside the server
+        names = [nm for nm in set(names)
+                 if os.path.isfile(self.__file("components", nm))]
         self.__write(self.__path("mandatory.json"),
-                     json.dumps(sorted(set(names)), indent=1) + "\n")
+                     json.dumps(sorted(names), indent=1) + "\n")
 
     def deleteComponent(self, name):
         """ deletes the given component
@@ -552,12 +604,14 @@ class FileDataBase(object):
         """
         self.__connected()
         with self.__lock():
-            self.__remove(self.__file("components", name))
+            # checked before any change
             mandatory = self.__mandatory()
+            rev = None if self.isInternal(name) else self.__revision()
+            self.__remove(self.__file("components", name))
             if name in mandatory:
                 self.__setMandatory([nm for nm in mandatory if nm != name])
-            if not self.isInternal(name):
-                self.__incRevision()
+            if rev is not None:
+                self.__incRevision(rev)
         if self._streams:
             self._streams.info("FileDataBase::deleteComponent() "
                                "- delete component %s" % name)
@@ -583,8 +637,9 @@ class FileDataBase(object):
         """
         self.__connected()
         with self.__lock():
+            rev = self.__revision()
             self.__remove(self.__file("datasources", name))
-            self.__incRevision()
+            self.__incRevision(rev)
         if self._streams:
             self._streams.info("FileDataBase::deleteDataSource() "
                                "- datasource %s" % name)
@@ -600,8 +655,9 @@ class FileDataBase(object):
             mandatory = self.__mandatory()
             if self.__read(self.__file("components", name)) is not None \
                     and name not in mandatory:
+                rev = self.__revision()
                 self.__setMandatory(mandatory + [name])
-                self.__incRevision()
+                self.__incRevision(rev)
         if self._streams:
             self._streams.info(
                 "FileDataBase::setMandatory() - component %s" % name)
@@ -617,8 +673,9 @@ class FileDataBase(object):
             mandatory = self.__mandatory()
             if self.__read(self.__file("components", name)) is not None \
                     and name in mandatory:
+                rev = self.__revision()
                 self.__setMandatory([nm for nm in mandatory if nm != name])
-                self.__incRevision()
+                self.__incRevision(rev)
         if self._streams:
             self._streams.info("FileDataBase::unsetMandatory() "
                                "- component %s" % name)

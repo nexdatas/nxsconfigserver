@@ -77,6 +77,33 @@ def main():
             dst.close()
 
 
+#: (:obj:`list` <:obj:`str`>) records not copied
+FAILED = []
+
+
+def store(fun, label, name, *args):
+    """ stores the record, a failure is reported and counted
+
+    :param fun: store function
+    :type fun: :obj:`instancemethod`
+    :param label: record label
+    :type label: :obj:`str`
+    :param name: record name
+    :type name: :obj:`str`
+    :param args: other arguments of the store function
+    :type args: :obj:`list`
+    :returns: if it is stored
+    :rtype: :obj:`bool`
+    """
+    try:
+        fun(name, *args)
+        return True
+    except Exception as e:
+        print("WARNING: %s %s not stored: %s" % (label, name, e))
+        FAILED.append("%s %s" % (label, name))
+        return False
+
+
 def fetch(fun, names, label):
     """ the records of the names which can be read, the other ones are
     reported and skipped
@@ -99,6 +126,7 @@ def fetch(fun, names, label):
                 records.append((nm, fun([nm])[0]))
             except Exception as e:
                 print("WARNING: %s %s skipped: %s" % (label, nm, e))
+                FAILED.append("%s %s" % (label, nm))
         return records
 
 
@@ -156,15 +184,17 @@ def copy(src, dst, internal=False):
                   "trailing spaces, the same ones in a case-insensitive "
                   "MySQL collation: %s" % clash)
     for nm, xml in fetch(src.dataSources, dsnames, "datasource"):
-        dst.storeDataSource(nm, xml)
+        store(dst.storeDataSource, "datasource", nm, xml)
     for nm, xml in fetch(src.components, names, "component"):
-        dst.storeComponent(nm, xml)
-        if nm in mandatory:
-            dst.setMandatory(nm)
-        else:
-            dst.unsetMandatory(nm)
+        if store(dst.storeComponent, "component", nm, xml):
+            store(dst.setMandatory if nm in mandatory else dst.unsetMandatory,
+                  "mandatory flag of", nm)
     for nm, sel in fetch(src.selections, selnames, "selection"):
-        dst.storeSelection(nm, sel)
+        store(dst.storeSelection, "selection", nm, sel)
+    if FAILED:
+        print("ERROR: not copied: %s; target revision: %s"
+              % (", ".join(FAILED), dst.version()))
+        return 1
     print("copied, target revision: %s" % dst.version())
     return 0
 

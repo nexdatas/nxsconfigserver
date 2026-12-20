@@ -35,6 +35,12 @@ the file, and the changes are serialized by a lock of
 ``<directory>/.lock``, so that a server and tools can use the directory
 at the same time. The directory has to be on a local filesystem: the locks
 of network filesystems are not reliable.
+
+Files changed outside the server, e.g. by git or copied files of
+nxscreate, do not change the revision, so that the clients which cache by
+the configuration version do not see them: increase the number in
+``<directory>/revision`` then as well. The names of such files have to be
+encoded as above, e.g. ``my%20comp.xml``; other ones are skipped.
 """
 
 import errno
@@ -54,19 +60,24 @@ from .MYSQLDataBase import INTERNAL_PREFIXES
 
 
 def _umask():
-    """ the umask of the process, read at the import, as the reading
-    changes it for a moment
+    """ the umask of the process, from /proc/self/status on Linux, i.e.
+    without changing it, otherwise 022
 
     :returns: umask
     :rtype: :obj:`int`
     """
-    mask = os.umask(0o22)
-    os.umask(mask)
-    return mask
+    try:
+        with open("/proc/self/status") as fl:
+            for line in fl:
+                if line.startswith("Umask:"):
+                    return int(line.split()[1], 8)
+    except (OSError, ValueError):
+        pass
+    return 0o22
 
 
-#: (:obj:`int`) umask of the process, for the permissions of the files
-UMASK = _umask()
+#: (:obj:`int`) maximal length of the encoded names in the file names
+MAXNAME = 200
 
 #: (:obj:`dict` <:obj:`str`, (:obj:`str`, :obj:`str`)>) \
 #:    record kinds: subdirectory and file suffix
@@ -135,15 +146,31 @@ class FileDataBase(object):
         directory = os.path.abspath(os.path.expanduser(str(directory)))
         for sub, _ in KINDS.values():
             os.makedirs(os.path.join(directory, sub), exist_ok=True)
+        if not os.path.exists(os.path.join(directory, "revision")):
+            olddir = self.__dir
+            self.__dir = directory
+            try:
+                with self.__lock():
+                    if not os.path.exists(self.__path("revision")):
+                        self.__write(self.__path("revision"), "0")
+            except Exception:
+                self.__dir = olddir
+                raise
+        # also a read-only directory, e.g. of another user
         self.__dir = directory
-        with self.__lock():
-            if not os.path.exists(self.__path("revision")):
-                self.__write(self.__path("revision"), "0")
 
     def close(self):
         """ closes the configuration directory, which is used again by the
         next requests as the database connection of MYSQLDataBase
         """
+
+    def __connected(self):
+        """ raises an error for changes without a connected directory,
+        e.g. after a failed connect
+        """
+        if self.__dir is None:
+            raise NonregisteredDBRecordError(
+                "FileDataBase: no configuration directory connected")
 
     def __path(self, *parts):
         """ the path in the configuration directory
@@ -170,6 +197,9 @@ class FileDataBase(object):
         encoded = quote(name, safe="")
         if encoded.startswith("."):
             encoded = "%2E" + encoded[1:]
+        if len(encoded) > MAXNAME:
+            raise NonregisteredDBRecordError(
+                "Name too long for a file name: %s" % name)
         return encoded
 
     @classmethod
@@ -227,7 +257,11 @@ class FileDataBase(object):
                 fl.write(text)
                 fl.flush()
                 os.fsync(fl.fileno())
-            os.chmod(tmp, 0o644 & ~UMASK)
+            try:
+                # e.g. group-writable files of a shared directory
+                os.chmod(tmp, os.stat(path).st_mode & 0o7777)
+            except FileNotFoundError:
+                os.chmod(tmp, 0o666 & ~_umask())
             os.replace(tmp, path)
         except Exception:
             try:
@@ -260,12 +294,21 @@ class FileDataBase(object):
         if fcntl is None:  # pragma: no cover
             yield
             return
-        with open(self.__path(".lock"), "a") as fl:
-            fcntl.flock(fl.fileno(), fcntl.LOCK_EX)
+        path = self.__path(".lock")
+        try:
+            # flock works also on a read-only descriptor, e.g. of a file
+            # of another user
+            fd = os.open(path, os.O_RDONLY | os.O_CREAT, 0o666 & ~_umask())
+        except OSError:
+            fd = os.open(path, os.O_RDONLY)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX)
             try:
                 yield
             finally:
-                fcntl.flock(fl.fileno(), fcntl.LOCK_UN)
+                fcntl.flock(fd, fcntl.LOCK_UN)
+        finally:
+            os.close(fd)
 
     def __incRevision(self):
         """ increases revision number, within the lock
@@ -309,8 +352,12 @@ class FileDataBase(object):
         if self.__dir is not None:
             for ar in names:
                 if ar not in found:
-                    found[ar] = self.__read(self.__file(kind, ar)) \
-                        if ar else None
+                    try:
+                        found[ar] = self.__read(self.__file(kind, ar)) \
+                            if ar else None
+                    except NonregisteredDBRecordError:
+                        # e.g. a too long name: not registered
+                        found[ar] = None
                 if not found[ar]:
                     if existing:
                         continue
@@ -381,7 +428,19 @@ class FileDataBase(object):
         for fname in fnames:
             if fname.startswith(".") or not fname.endswith(suffix):
                 continue
-            names.append(self.decode(fname[:-len(suffix)]))
+            name = self.decode(fname[:-len(suffix)])
+            try:
+                canonical = self.encode(name) == fname[:-len(suffix)]
+            except NonregisteredDBRecordError:
+                canonical = False
+            if not canonical:
+                # e.g. "my comp.xml" copied by hand, read as my%20comp.xml
+                if self._streams:
+                    self._streams.warn(
+                        "FileDataBase: %s skipped, the name has to be "
+                        "encoded as %s" % (fname, quote(name, safe="")))
+                continue
+            names.append(name)
         return sorted(names)
 
     def availableComponents(self):
@@ -420,8 +479,7 @@ class FileDataBase(object):
         :param revision: if a change increases the revision
         :type revision: :obj:`bool`
         """
-        if self.__dir is None:
-            return
+        self.__connected()
         path = self.__file(kind, name)
         with self.__lock():
             if self.__read(path) != text:
@@ -492,8 +550,7 @@ class FileDataBase(object):
         :param name: name of the component to delete
         :type name: :obj:`str`
         """
-        if self.__dir is None:
-            return
+        self.__connected()
         with self.__lock():
             self.__remove(self.__file("components", name))
             mandatory = self.__mandatory()
@@ -511,8 +568,7 @@ class FileDataBase(object):
         :param name: name of the selection to delete
         :type name: :obj:`str`
         """
-        if self.__dir is None:
-            return
+        self.__connected()
         with self.__lock():
             self.__remove(self.__file("selections", name))
         if self._streams:
@@ -525,8 +581,7 @@ class FileDataBase(object):
         :param name: name of the datasource to delete
         :type name: :obj:`str`
         """
-        if self.__dir is None:
-            return
+        self.__connected()
         with self.__lock():
             self.__remove(self.__file("datasources", name))
             self.__incRevision()
@@ -540,8 +595,7 @@ class FileDataBase(object):
         :param name: name of the component
         :type name: :obj:`str`
         """
-        if self.__dir is None:
-            return
+        self.__connected()
         with self.__lock():
             mandatory = self.__mandatory()
             if self.__read(self.__file("components", name)) is not None \
@@ -558,8 +612,7 @@ class FileDataBase(object):
         :param name: name of the component to delete
         :type name: :obj:`str`
         """
-        if self.__dir is None:
-            return
+        self.__connected()
         with self.__lock():
             mandatory = self.__mandatory()
             if self.__read(self.__file("components", name)) is not None \

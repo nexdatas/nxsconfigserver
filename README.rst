@@ -204,6 +204,12 @@ atomically and the changes are serialized by a lock of
 at the same time; it has to be on a local filesystem, as the locks of
 network filesystems are not reliable, and used by one server.
 
+Files changed outside the server, e.g. by ``git pull`` or copied, do not
+change the revision, i.e. the ``Version`` attribute, by which clients
+cache the configuration: increase the number in ``<directory>/revision``
+as well. Their names have to be encoded as above, e.g. ``my%20comp.xml``
+for ``my comp``; other files are skipped with a warning.
+
 A configuration is copied between a MySQL database and a directory, in
 both directions, with
 

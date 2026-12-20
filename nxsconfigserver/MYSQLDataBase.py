@@ -579,10 +579,10 @@ class MYSQLDataBase(object):
                     cursor.execute(
                         "delete from components where name = '%s';"
                         % self.__escape(name))
-
-                    self.__db.commit()
+                # the revision in the same transaction
                 if not self.isInternal(name):
                     self.__incRevision(cursor)
+                self.__db.commit()
                 cursor.close()
             except Exception:
                 self.__db.rollback()
@@ -650,8 +650,8 @@ class MYSQLDataBase(object):
                     cursor.execute(
                         "update components set mandatory = 1 where "
                         "name = '%s';" % self.__escape(name))
-                    self.__db.commit()
                     self.__incRevision(cursor)
+                    self.__db.commit()
                 else:
                     self.__db.rollback()
                 cursor.close()
@@ -685,9 +685,8 @@ class MYSQLDataBase(object):
                     cursor.execute(
                         "update components set mandatory = 0 where "
                         "name = '%s';" % self.__escape(name))
-
-                    self.__db.commit()
                     self.__incRevision(cursor)
+                    self.__db.commit()
                 else:
                     self.__db.rollback()
 
@@ -749,9 +748,9 @@ class MYSQLDataBase(object):
                     cursor.execute(
                         "delete from datasources where name = '%s';"
                         % self.__escape(name))
-
-                    self.__db.commit()
+                # the revision in the same transaction
                 self.__incRevision(cursor)
+                self.__db.commit()
                 cursor.close()
             except Exception:
                 self.__db.rollback()

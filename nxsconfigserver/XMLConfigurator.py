@@ -307,11 +307,16 @@ class XMLConfigurator(object):
             self._streams.info("%s" % args)
             args = {}
         backend = FileDataBase if args.get("directory") else MyDB
-        if not isinstance(self.__mydb, backend):
+        if isinstance(self.__mydb, backend) and backend is MyDB:
+            self.__mydb.connect(args)
+        else:
+            # switched only after a successful connect, e.g. not to a
+            # directory which cannot be created
+            mydb = backend(streams=self._streams)
+            mydb.connect(args)
             if self.__mydb:
                 self.__mydb.close()
-            self.__mydb = backend(streams=self._streams)
-        self.__mydb.connect(args)
+            self.__mydb = mydb
 
     def close(self):
         """ closes database connection

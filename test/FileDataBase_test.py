@@ -80,8 +80,49 @@ class FileDataBaseTest(unittest.TestCase):
         self.assertEqual(db.existingDataSources(["a"]), {})
         self.assertEqual(db.availableComponents(), [])
         self.assertEqual(db.mandatory(), [])
-        db.storeComponent("a", "<definition/>")
+        # changes without a directory are errors, e.g. after a failed open
+        self.assertRaises(NonregisteredDBRecordError,
+                          db.storeComponent, "a", "<definition/>")
+        self.assertRaises(NonregisteredDBRecordError, db.setMandatory, "a")
         self.assertRaises(ValueError, db.connect, {})
+
+    def test_read_only(self):
+        self.db.storeComponent("cp1", "<definition/>")
+        os.chmod(os.path.join(self.dir, ".lock"), 0o444)
+        for sub in ("", "components", "datasources", "selections"):
+            os.chmod(os.path.join(self.dir, sub), 0o555)
+        try:
+            db = FileDataBase()
+            db.connect({"directory": self.dir})
+            self.assertEqual(db.components(["cp1"]), ["<definition/>"])
+            if os.geteuid() != 0:
+                self.assertRaises(OSError, db.storeComponent, "cp2", "x")
+        finally:
+            for sub in ("", "components", "datasources", "selections"):
+                os.chmod(os.path.join(self.dir, sub), 0o755)
+
+    def test_mode_kept(self):
+        self.db.storeComponent("cp1", "<definition/>")
+        path = os.path.join(self.dir, "components", "cp1.xml")
+        os.chmod(path, 0o664)
+        self.db.storeComponent("cp1", "<definition>x</definition>")
+        self.assertEqual(os.stat(path).st_mode & 0o777, 0o664)
+
+    def test_noncanonical_files(self):
+        for fname in ("my comp.xml", "a+b.xml", "ok%20x.xml", "a%2fb.xml"):
+            with open(os.path.join(self.dir, "components", fname), "w") as fl:
+                fl.write("<definition/>")
+        # only the encoded ones, which can be fetched
+        self.assertEqual(self.db.availableComponents(), ["ok x"])
+        self.assertEqual(self.db.components(["ok x"]), ["<definition/>"])
+
+    def test_long_names(self):
+        name = "/" * 100
+        self.assertRaises(NonregisteredDBRecordError,
+                          self.db.storeComponent, name, "<definition/>")
+        self.assertRaises(NonregisteredDBRecordError,
+                          self.db.components, [name])
+        self.assertEqual(self.db.existingDataSources([name]), {})
 
     def test_components(self):
         self.db.storeComponent("cp1", "<definition>1</definition>")
@@ -258,6 +299,17 @@ class XMLConfiguratorFileTest(unittest.TestCase):
         self.assertEqual(conf.availableSelections(), ["sel"])
         self.assertEqual(conf.selections(["sel"]),
                          ['{"ComponentSelection": "{}"}'])
+
+    def test_failed_open(self):
+        # the old directory is kept after a failed open
+        self.conf.xmlstring = "<definition/>"
+        self.conf.storeComponent("cp1")
+        blocker = os.path.join(self.dir, "file")
+        with open(blocker, "w") as fl:
+            fl.write("x")
+        self.conf.jsonsettings = json.dumps({"directory": blocker + "/sub"})
+        self.assertRaises(OSError, self.conf.open)
+        self.assertEqual(self.conf.availableComponents(), ["cp1"])
 
     def test_switch_back(self):
         # another directory and back to MySQL settings switch the backend

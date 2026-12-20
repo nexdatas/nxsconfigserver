@@ -66,9 +66,71 @@ def main():
     options = parser.parse_args()
 
     src = database(options.source)
-    dst = None if options.dry_run else database(options.target)
+    dst = None
+    try:
+        if not options.dry_run:
+            dst = database(options.target)
+        return copy(src, dst, options.internal)
+    finally:
+        src.close()
+        if dst is not None:
+            dst.close()
+
+
+def fetch(fun, names, label):
+    """ the records of the names which can be read, the other ones are
+    reported and skipped
+
+    :param fun: fetch function of a list of names
+    :type fun: :obj:`instancemethod`
+    :param names: record names
+    :type names: :obj:`list` <:obj:`str`>
+    :param label: record label
+    :type label: :obj:`str`
+    :returns: list of (name, record)
+    :rtype: :obj:`list` < (:obj:`str`, :obj:`str`) >
+    """
+    try:
+        return list(zip(names, fun(names)))
+    except Exception:
+        records = []
+        for nm in names:
+            try:
+                records.append((nm, fun([nm])[0]))
+            except Exception as e:
+                print("WARNING: %s %s skipped: %s" % (label, nm, e))
+        return records
+
+
+def collisions(names):
+    """ the names which a MySQL database does not distinguish, i.e.
+    differing only in the letter case or trailing spaces
+
+    :param names: record names
+    :type names: :obj:`list` <:obj:`str`>
+    :returns: groups of colliding names
+    :rtype: :obj:`list` < :obj:`list` <:obj:`str`> >
+    """
+    groups = {}
+    for nm in names:
+        groups.setdefault(nm.lower().rstrip(), []).append(nm)
+    return [grp for grp in groups.values() if len(grp) > 1]
+
+
+def copy(src, dst, internal=False):
+    """ copies the configuration, with dst None only lists it
+
+    :param src: source database
+    :type src: :class:`MYSQLDataBase` or :class:`FileDataBase`
+    :param dst: target database
+    :type dst: :class:`MYSQLDataBase` or :class:`FileDataBase`
+    :param internal: also the internal components
+    :type internal: :obj:`bool`
+    :returns: exit status
+    :rtype: :obj:`int`
+    """
     names = [nm for nm in src.availableComponents()
-             if options.internal or not src.isInternal(nm)]
+             if internal or not src.isInternal(nm)]
     dsnames = src.availableDataSources()
     selnames = src.availableSelections()
     mandatory = set(src.mandatory())
@@ -84,19 +146,26 @@ def main():
         for nm in selnames:
             print("  selection  %s" % nm)
         return 0
-    for nm, xml in zip(dsnames, src.dataSources(dsnames)):
+    if isinstance(dst, MYSQLDataBase):
+        clash = collisions(names) + collisions(dsnames) + \
+            collisions(selnames)
+        if clash:
+            # the same ones in a case-insensitive collation; the tables of
+            # nxsconfigserver-db have BINARY, i.e. case-sensitive, names
+            print("WARNING: names which differ only in the letter case or "
+                  "trailing spaces, the same ones in a case-insensitive "
+                  "MySQL collation: %s" % clash)
+    for nm, xml in fetch(src.dataSources, dsnames, "datasource"):
         dst.storeDataSource(nm, xml)
-    for nm, xml in zip(names, src.components(names)):
+    for nm, xml in fetch(src.components, names, "component"):
         dst.storeComponent(nm, xml)
         if nm in mandatory:
             dst.setMandatory(nm)
         else:
             dst.unsetMandatory(nm)
-    for nm, sel in zip(selnames, src.selections(selnames)):
+    for nm, sel in fetch(src.selections, selnames, "selection"):
         dst.storeSelection(nm, sel)
     print("copied, target revision: %s" % dst.version())
-    src.close()
-    dst.close()
     return 0
 
 

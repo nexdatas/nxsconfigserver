@@ -417,27 +417,17 @@ class Merger(object):
                 continue
             tag = child1.tag
             name1 = child1.get("name")
-            restricted = bool(name1) and str(tag) not in self.singles
-            if restricted:
-                # the same name or without name
+            if name1 and str(tag) not in self.singles:
+                # the same name or without name; the name of child1 does not
+                # change: a sibling with another name, also name="", is not
+                # mergeable because of the different name attribute
                 candidates = heapq.merge(
                     (i for i in byname[(tag, name1)] if i > c1),
                     (i for i in unnamed.get(tag, []) if i > c1))
             else:
                 candidates = (i for i in bytag[tag] if i > c1)
-            last = c1
             for c2 in candidates:
-                if restricted and not child1.get("name"):
-                    break
-                last = c2
                 self.__mergePair(node, children, merged, c1, c2, ancestors)
-            if restricted and not child1.get("name"):
-                # the name merged away, e.g. by name="", also by the last
-                # candidate: all the next ones as without name
-                for c2 in bytag[tag]:
-                    if c2 > last:
-                        self.__mergePair(
-                            node, children, merged, c1, c2, ancestors)
 
     def __mergePair(self, node, children, merged, c1, c2, ancestors):
         """ merges the children c2 into c1 if they are mergeable

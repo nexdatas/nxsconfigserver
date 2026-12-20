@@ -913,20 +913,18 @@ class XMLConfigurator(object):
         :param names: element names
         :type names: :obj:`list` <:obj:`str`>
         :param fetch: function of a dictionary of the existing values of
-                      the names, e.g. existingDataSources of the database
+                      the names, e.g. existingDataSources of the database;
+                      without it nothing is fetched at once
         :type fetch: :obj:`instancemethod`
         :returns: function of element values
         :rtype: :obj:`instancemethod`
         """
         names = list(dict.fromkeys(names))
         values = {}
-        if len(names) > 1:
+        if len(names) > 1 and fetch is not None:
             try:
-                if fetch is not None:
-                    # the missing ones are reported by funValue
-                    values = fetch(names)
-                else:
-                    values = dict(zip(names, funValue(names, None)))
+                # the missing ones are reported by funValue
+                values = fetch(names)
             except Exception:
                 # e.g. a missing one or a database error: reported by
                 # funValue of the name as before

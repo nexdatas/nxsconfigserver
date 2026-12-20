@@ -4,6 +4,7 @@
 	* removed elements of TANGO/CLIENT or INIT/STEP conflicts not merged with their later siblings, whose content was lost
 	* Merger: the first component without text in its definition (TypeError)
 	* MYSQLDataBase: the database errors instead of UnboundLocalError, existingDataSources
+	* components and datasources fetched with query parameters, not with escaped names in the queries
 	* dependentComponents: an empty deps dictionary filled
 
 2026-12-01 Jan Kotanski <jankotan@gmail.com>

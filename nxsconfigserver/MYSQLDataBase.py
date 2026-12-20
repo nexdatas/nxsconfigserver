@@ -280,29 +280,41 @@ class MYSQLDataBase(object):
                     self.connect(self.__args)
                 cursor = self.__db.cursor()
                 unique = list(dict.fromkeys(names))
+                # names fetched alone as before, as the query may have
+                # returned their records with another spelling, e.g. as
+                # the names are compared case-insensitively
+                alone = set()
                 for i in range(0, len(unique), self.CHUNK):
                     chunk = unique[i:i + self.CHUNK]
                     if len(chunk) < 2:
+                        alone.update(chunk)
                         continue
                     cursor.execute(
-                        "select name, xml from %s where name in (%s);" % (
-                            table, ", ".join(
-                                "'%s'" % self.__escape(nm) for nm in chunk)))
+                        "select name, xml from %s where name in (%s);"
+                        % (table, ", ".join(["%s"] * len(chunk))), chunk)
                     inchunk = set(chunk)
+                    other = False
                     for row in cursor.fetchall():
                         if row and row[0] in inchunk:
                             found[row[0]] = row[1]
+                        elif row:
+                            other = True
+                    keys = {nm.lower().rstrip() for nm in found}
+                    for nm in chunk:
+                        if nm not in found and (
+                                other or nm.lower().rstrip() in keys):
+                            alone.add(nm)
                 for ar in names:
-                    if ar not in found:
+                    if ar not in found and ar in alone:
                         cursor.execute(
-                            "select xml from %s where name = '%s';"
-                            % (table, self.__escape(ar)))
+                            "select xml from %s where name = %%s;" % table,
+                            (ar,))
                         data = cursor.fetchone()
                         found[ar] = data[0] if data else None
-                    if not found[ar] and existing:
-                        found.pop(ar)
+                    if not found.get(ar) and existing:
+                        found.pop(ar, None)
                         continue
-                    if not found[ar]:
+                    if not found.get(ar):
                         raise NonregisteredDBRecordError(
                             "%s %s not registered in the database"
                             % (label, ar))

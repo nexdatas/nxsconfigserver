@@ -20,6 +20,7 @@
 """ Classes for merging DOM component trees """
 
 import re
+import heapq
 
 import xml.etree.ElementTree as et
 from lxml.etree import XMLParser
@@ -252,10 +253,10 @@ class Merger(object):
         tags = []
         attr1 = elem1.attrib
         attr2 = elem2.attrib
-        for i1 in attr1.keys():
-            for i2 in attr2.keys():
-                if i1 == i2 and attr1[i1] != attr2[i2]:
-                    tags.append((str(attr1[i1]), str(attr2[i2])))
+        for i1, at1 in attr1.items():
+            at2 = attr2.get(i1)
+            if at2 is not None and at1 != at2:
+                tags.append((str(at1), str(at2)))
         return tags
 
     @classmethod
@@ -337,20 +338,7 @@ class Merger(object):
             if str(node.tag) in self.switchable and self.switchdatasources:
                 # print("NODE", node.tag, node.get("name"))
                 self.__switch(node)
-            while c1 < len(children):
-                child1 = children[c1]
-                c2 = c1 + 1
-                while c2 < len(children):
-                    child2 = children[c2]
-                    if child1 != child2:
-                        if self.__areMergeable(
-                                child1, child2,
-                                ancestors, node):
-                            self.__mergeNodes(child1, child2, node)
-                            children.pop(c2)
-                            c2 -= 1
-                    c2 += 1
-                c1 += 1
+            self.__mergeSiblings(node, children, ancestors)
 
             nName = str(node.tag)
 
@@ -396,6 +384,84 @@ class Merger(object):
                          child.get("type"))):
                         node.remove(child)
                 c1 += 1
+
+    def __mergeSiblings(self, node, children, ancestors):
+        """ merges the mergeable children of the node: each child with the
+        next ones in their order, as all the pairs would be, but without the
+        pairs which __areMergeable rejects without any side effect, i.e. of
+        different tags or, apart from the singles, of different names
+
+        :param node: the parent node
+        :type node: :obj:`xml.etree.ElementTree.Element`
+        :param children: the children of the node
+        :type children: :obj:`list` <:obj:`xml.etree.ElementTree.Element`>
+        :param ancestors: list with NeXus path nodes (tag, name, type)
+        :type ancestors: :obj:`list`< (:obj:`str`,:obj:`str`,:obj:`str`) >
+        """
+        # the indices of the children by tag, by tag and name and of the
+        # children without name, by tag; the attributes of a child change
+        # only when it is merged into, i.e. after its index was passed
+        bytag = {}
+        byname = {}
+        unnamed = {}
+        for ic, child in enumerate(children):
+            bytag.setdefault(child.tag, []).append(ic)
+            name = child.get("name")
+            if name:
+                byname.setdefault((child.tag, name), []).append(ic)
+            else:
+                unnamed.setdefault(child.tag, []).append(ic)
+        merged = set()
+        for c1, child1 in enumerate(children):
+            if c1 in merged:
+                continue
+            tag = child1.tag
+            name1 = child1.get("name")
+            if name1 and str(tag) not in self.singles:
+                # the same name or without name
+                candidates = heapq.merge(
+                    (i for i in byname[(tag, name1)] if i > c1),
+                    (i for i in unnamed.get(tag, []) if i > c1))
+            else:
+                candidates = (i for i in bytag[tag] if i > c1)
+            last = c1
+            for c2 in candidates:
+                if name1 and not child1.get("name"):
+                    # the name merged away, e.g. by name="": all the next
+                    break
+                last = c2
+                self.__mergePair(node, children, merged, c1, c2, ancestors)
+            else:
+                continue
+            for c2 in bytag[tag]:
+                if c2 > last:
+                    self.__mergePair(
+                        node, children, merged, c1, c2, ancestors)
+
+    def __mergePair(self, node, children, merged, c1, c2, ancestors):
+        """ merges the children c2 into c1 if they are mergeable
+
+        :param node: the parent node
+        :type node: :obj:`xml.etree.ElementTree.Element`
+        :param children: the children of the node
+        :type children: :obj:`list` <:obj:`xml.etree.ElementTree.Element`>
+        :param merged: indices of the merged children
+        :type merged: :obj:`set` <:obj:`int`>
+        :param c1: index of the first child
+        :type c1: :obj:`int`
+        :param c2: index of the second child
+        :type c2: :obj:`int`
+        :param ancestors: list with NeXus path nodes (tag, name, type)
+        :type ancestors: :obj:`list`< (:obj:`str`,:obj:`str`,:obj:`str`) >
+        """
+        if c2 in merged or c2 == c1:
+            return
+        child1 = children[c1]
+        child2 = children[c2]
+        if child1 != child2 and \
+                self.__areMergeable(child1, child2, ancestors, node):
+            self.__mergeNodes(child1, child2, node)
+            merged.add(c2)
 
     def __getTextDataSource(self, node, dslist=None):
         """ find first datasources node and name in text nodes of the node
@@ -657,7 +723,9 @@ class Merger(object):
                     rootDef.append(cd)
                 txt = self.__getText(dcp)
                 if txt and str(txt).strip():
-                    if rootDef.text != txt:
+                    if not rootDef.text:
+                        rootDef.text = txt
+                    elif rootDef.text != txt:
                         rootDef.text += "\n" + txt
 
     def toString(self):

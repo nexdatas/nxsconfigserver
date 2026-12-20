@@ -192,28 +192,7 @@ class MYSQLDataBase(object):
         :returns: list of given components
         :rtype: :obj:`list` <:obj:`str`>
         """
-        argout = []
-        if self.__db is not None:
-            try:
-                self.__ping()
-                if not self.__db.open:
-                    self.connect(self.__args)
-                cursor = self.__db.cursor()
-                for ar in names:
-                    cursor.execute(
-                        "select xml from components where name = '%s';"
-                        % self.__escape(ar))
-                    data = cursor.fetchone()
-                    if not data or not data[0]:
-                        raise NonregisteredDBRecordError(
-                            "Component %s not registered in the database" % ar)
-                    argout.append(data[0])
-                cursor.close()
-            except Exception:
-                if cursor:
-                    cursor.close()
-                raise
-        return argout
+        return self.__records("components", names, "Component")
 
     def selections(self, names):
         """ fetches the required selections
@@ -254,23 +233,59 @@ class MYSQLDataBase(object):
         :returns: list of given datasources
         :rtype: :obj:`list` <:obj:`str`>
         """
+        return self.__records("datasources", names, "DataSource")
+
+    #: (:obj:`int`) maximal number of names in one query
+    CHUNK = 500
+
+    def __records(self, table, names, label):
+        """ fetches the xml of the given records with a query for many
+        names; a name which is not returned as it is, e.g. as the names are
+        compared case-insensitively, is fetched alone as before
+
+        :param table: table name, i.e. components or datasources
+        :type table: :obj:`str`
+        :param names: list of record names
+        :type names: :obj:`list` <:obj:`str`>
+        :param label: record label of the error message
+        :type label: :obj:`str`
+        :returns: list of the xml of the records, in the order of names
+        :rtype: :obj:`list` <:obj:`str`>
+        """
         argout = []
         if self.__db is not None:
+            cursor = None
             try:
                 self.__ping()
                 if not self.__db.open:
                     self.connect(self.__args)
                 cursor = self.__db.cursor()
-                for ar in names:
+                found = {}
+                unique = list(dict.fromkeys(names))
+                for i in range(0, len(unique), self.CHUNK):
+                    chunk = unique[i:i + self.CHUNK]
+                    if len(chunk) < 2:
+                        continue
                     cursor.execute(
-                        "select xml from datasources where name = '%s';"
-                        % self.__escape(ar))
-                    data = cursor.fetchone()
-                    if not data or not data[0]:
+                        "select name, xml from %s where name in (%s);" % (
+                            table, ", ".join(
+                                "'%s'" % self.__escape(nm) for nm in chunk)))
+                    inchunk = set(chunk)
+                    for row in cursor.fetchall():
+                        if row and row[0] in inchunk:
+                            found[row[0]] = row[1]
+                for ar in names:
+                    if ar not in found:
+                        cursor.execute(
+                            "select xml from %s where name = '%s';"
+                            % (table, self.__escape(ar)))
+                        data = cursor.fetchone()
+                        found[ar] = data[0] if data else None
+                    if not found[ar]:
                         raise NonregisteredDBRecordError(
-                            "DataSource %s not registered in the database"
-                            % ar)
-                    argout.append(data[0])
+                            "%s %s not registered in the database"
+                            % (label, ar))
+                    argout.append(found[ar])
                 cursor.close()
             except Exception:
                 if cursor:

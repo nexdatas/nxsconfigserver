@@ -106,6 +106,9 @@ class XMLConfigurator(object):
         #: (:class:`nxsconfigserver.MYSQLDataBase.MYSQLDataBase`) \
         #:        instance of MYSQLDataBase
         self.__mydb = MyDB(streams=self._streams)
+        #: (:obj:`dict` <:obj:`str`, :obj:`str`>) components fetched by
+        #:    dependentComponents for __mergeVars
+        self.__cpcache = {}
 
         #: (:obj:`str`) datasource label
         self.__dsLabel = "datasources"
@@ -504,11 +507,27 @@ class XMLConfigurator(object):
         :rtype: :obj:`list` <:obj:`str`>
         """
         dps = deps if deps else {}
+        if deps is None:
+            # the components fetched level by level, with a query for each
+            # level, not for each component
+            xmls = {}
+            level = list(dict.fromkeys(names))
+            while level:
+                for nm, xml in zip(level, self.__mydb.components(level)):
+                    xmls[nm] = xml
+                level = list(dict.fromkeys(
+                    dn for nm in level if xmls[nm]
+                    for dn in self.__findElements(xmls[nm], self.__cpLabel)
+                    if dn not in xmls))
+            self.__cpcache = xmls
         for nm in names:
             if nm not in dps:
                 dps[nm] = []
-                cpl = self.__mydb.components([nm])
-                if cpl:
+                if nm in self.__cpcache:
+                    cpl = [self.__cpcache[nm]]
+                else:
+                    cpl = self.__mydb.components([nm])
+                if cpl and cpl[0]:
                     dps[nm] = self.__findElements(cpl[0], self.__cpLabel)
                     self.dependentComponents(dps[nm], dps)
         return list(dps.keys())
@@ -765,6 +784,13 @@ class XMLConfigurator(object):
         :returns: component with attached variables
         :rtype: :obj:`str`
         """
+        if tag:
+            # the elements fetched together, with a query for all
+            keys = set(keys)
+            funValue = self.__prefetched(
+                funValue, [nm for nm in self.__findElements(
+                    component, label, rechars=r"[\w.]+") if nm in keys])
+        dscache = {}
         index = component.find("$%s%s" % (label, self.__delimiter))
         while index != -1:
             defsubc = None
@@ -818,7 +844,9 @@ class XMLConfigurator(object):
                     raise NonregisteredDBRecordError(
                         "The %s %s of %s not registered" % (
                             tag if tag else "variable", name, component))
-                if tag and xmlds:
+                if tag and xmlds and name in dscache:
+                    ds = dscache[name]
+                elif tag and xmlds:
                     root = et.fromstring(
                         bytes(xmlds[0], "UTF-8"),
                         parser=XMLParser(collect_ids=False))
@@ -837,6 +865,7 @@ class XMLConfigurator(object):
                             "The %s %s of %s not registered" % (
                                 tag if tag else "variable", name, component))
                     ds = "\n" + ds
+                    dscache[name] = ds
                 else:
                     ds = xmlds[0] if (xmlds or not onlyexisting) else None
                 if xmlds:
@@ -856,6 +885,33 @@ class XMLConfigurator(object):
                     "The %s %s of %s not registered" % (
                         tag if tag else "variable", name, component))
         return component
+
+    @classmethod
+    def __prefetched(cls, funValue, names):
+        """ provides funValue with the values of the given names fetched at
+        once, the other names are fetched by funValue
+
+        :param funValue: function of element values: names, default
+        :type funValue: :obj:`instancemethod`
+        :param names: element names
+        :type names: :obj:`list` <:obj:`str`>
+        :returns: function of element values
+        :rtype: :obj:`instancemethod`
+        """
+        names = list(dict.fromkeys(names))
+        values = {}
+        if len(names) > 1:
+            try:
+                values = dict(zip(names, funValue(names, None)))
+            except Exception:
+                # e.g. a missing one, reported by funValue of the name
+                values = {}
+
+        def value(nms, default=None):
+            if len(nms) == 1 and values.get(nms[0]):
+                return [values[nms[0]]]
+            return funValue(nms, default)
+        return value
 
     def __attachVariables(self, component, cpvars=None):
         """ attaches variables to component
@@ -959,7 +1015,13 @@ class XMLConfigurator(object):
             else:
                 allnames = self.dependentComponents(
                     list(set(self.__mydb.mandatory() + names)))
-            comps = self.__mydb.components(list(set(allnames)))
+            allnames = list(set(allnames))
+            # fetched by dependentComponents
+            if all(nm in self.__cpcache for nm in allnames):
+                comps = [self.__cpcache[nm] for nm in allnames]
+            else:
+                comps = self.__mydb.components(allnames)
+            self.__cpcache = {}
             xml = self.__merge(comps, skip=withVariables)
             if withVariables:
                 xml = self.__attachDataSources(

@@ -2823,5 +2823,98 @@ class MergerTest(unittest.TestCase):
             '<strategy canfail="false" /></attribute></group></definition>')
 
 
+class MergerSiblingsTest(unittest.TestCase):
+    """ merging of many siblings by their tags and names """
+
+    @classmethod
+    def merged(cls, xmls, **opts):
+        mrg = Merger()
+        for key, value in opts.items():
+            setattr(mrg, key, value)
+        mrg.collect(xmls)
+        mrg.merge()
+        return mrg.toString()
+
+    def test_many_named_and_unnamed(self):
+        xmls = ['<definition><group type="NXentry" name="e">'
+                '<group type="NXinstrument" name="instrument">'
+                '<group type="NXcollection" name="collection">%s</group>'
+                '</group></group></definition>' % "".join(
+                    '<field name="f%d" units="mm"/>' % i
+                    for i in range(n, n + 50))
+                for n in (0, 25, 50)]
+        xmls.append('<definition><group type="NXentry">'
+                    '<group type="NXinstrument" name="instrument"/>'
+                    '</group></definition>')
+        res = self.merged(xmls)
+        self.assertEqual(res.count('<group type="NXentry" name="e">'), 1)
+        self.assertEqual(res.count('name="instrument"'), 1)
+        self.assertEqual(res.count('name="collection"'), 1)
+        for i in range(100):
+            self.assertEqual(res.count('<field name="f%d" ' % i), 1)
+
+    def test_empty_name_not_merged_with_named(self):
+        xml = ('<definition><group name="x" type="NXentry"/>'
+               '<group name="" type="NXentry"/>'
+               '<group name="y" type="NXentry"><field name="f"/></group>'
+               '</definition>')
+        self.assertEqual(
+            self.merged([xml]),
+            "<?xml version='1.0' encoding='utf-8'?><definition>"
+            '<group name="x" type="NXentry" />'
+            '<group name="" type="NXentry" />'
+            '<group name="y" type="NXentry"><field name="f" /></group>'
+            '</definition>')
+
+    def test_removed_not_merged(self):
+        # the CLIENT datasource removed by the TANGO one gets no later
+        # siblings, which would be lost with it
+        xml = ('<definition><group type="NXentry" name="e"><field name="f">'
+               '<strategy mode="STEP"/><strategy mode="INIT"/>'
+               '<datasource type="CLIENT" name="a"><record name="x"/>'
+               '</datasource>'
+               '<datasource type="TANGO" name="a"><device name="d"/>'
+               '</datasource>'
+               '<datasource name="a"><record name="z"/></datasource>'
+               '</field></group></definition>')
+        self.assertEqual(
+            self.merged([xml]),
+            "<?xml version='1.0' encoding='utf-8'?><definition>"
+            '<group type="NXentry" name="e"><field name="f">'
+            '<strategy mode="INIT" />'
+            '<datasource type="TANGO" name="a"><device name="d" />'
+            '<record name="z" /></datasource></field></group></definition>')
+
+    def test_singles_still_incompatible(self):
+        xml = ('<definition><group type="NXentry" name="e"><field name="f">'
+               '<datasource name="a" type="CLIENT"><record name="x"/>'
+               '</datasource><datasource name="a" type="CLIENT">'
+               '<record name="y"/></datasource>'
+               '</field></group></definition>')
+        self.assertRaises(IncompatibleNodeError, self.merged, [xml])
+
+    def test_first_root_without_text(self):
+        xmls = ['<definition><group type="NXentry" name="e"/></definition>',
+                '<definition>$components.b<group type="NXentry" name="e"/>'
+                '</definition>']
+        self.assertEqual(
+            self.merged(xmls),
+            "<?xml version='1.0' encoding='utf-8'?><definition>"
+            '$components.b<group type="NXentry" name="e" /></definition>')
+
+    def test_root_texts_once(self):
+        xmls = ['<definition>X</definition>', '<definition>Y</definition>',
+                '<definition>X</definition>']
+        self.assertEqual(
+            self.merged(xmls),
+            "<?xml version='1.0' encoding='utf-8'?><definition>X\nY"
+            "</definition>")
+        xmls = ['<definition>\n  </definition>', '<definition>X</definition>']
+        self.assertEqual(
+            self.merged(xmls),
+            "<?xml version='1.0' encoding='utf-8'?><definition>X"
+            "</definition>")
+
+
 if __name__ == '__main__':
     unittest.main()

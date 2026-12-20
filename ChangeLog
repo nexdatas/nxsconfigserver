@@ -6,6 +6,8 @@
 	* MYSQLDataBase: the database errors instead of UnboundLocalError, existingDataSources
 	* components and datasources fetched with query parameters, not with escaped names in the queries
 	* dependentComponents: an empty deps dictionary filled
+	* tests of the sibling merging and of the batched queries without a database (Batch_test)
+	* tagged as v2.29.0
 
 2026-12-01 Jan Kotanski <jankotan@gmail.com>
 	* add checks for internal components (#137)

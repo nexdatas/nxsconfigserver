@@ -28,6 +28,7 @@ import Merger_test
 import Errors_test
 import StreamSet_test
 import Batch_test
+import FileDataBase_test
 
 try:
     try:
@@ -112,6 +113,9 @@ def main():
 
     suite.addTests(
         unittest.defaultTestLoader.loadTestsFromModule(Batch_test))
+
+    suite.addTests(
+        unittest.defaultTestLoader.loadTestsFromModule(FileDataBase_test))
 
     if "MYSQL" in DB_AVAILABLE:
         suite.addTests(

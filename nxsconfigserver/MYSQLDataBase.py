@@ -26,8 +26,12 @@ import json
 try:
     import MySQLdb
 except ImportError:
-    import pymysql as MySQLdb
-    MySQLdb.install_as_MySQLdb()
+    try:
+        import pymysql as MySQLdb
+        MySQLdb.install_as_MySQLdb()
+    except ImportError:
+        # e.g. only with a configuration directory, i.e. FileDataBase
+        MySQLdb = None
 
 
 from .Errors import NonregisteredDBRecordError
@@ -68,6 +72,9 @@ class MYSQLDataBase(object):
         if self._streams:
             self._streams.debug(
                 "MYSQLDataBase::connect() - connect: %s" % args)
+        if MySQLdb is None:
+            raise ImportError(
+                "MYSQLDataBase: neither MySQLdb nor pymysql is installed")
         argstr = json.dumps(args)
         if self.__argstr == argstr and self.__db.open:
             try:
@@ -572,10 +579,10 @@ class MYSQLDataBase(object):
                     cursor.execute(
                         "delete from components where name = '%s';"
                         % self.__escape(name))
-
-                    self.__db.commit()
+                # the revision in the same transaction
                 if not self.isInternal(name):
                     self.__incRevision(cursor)
+                self.__db.commit()
                 cursor.close()
             except Exception:
                 self.__db.rollback()
@@ -643,8 +650,8 @@ class MYSQLDataBase(object):
                     cursor.execute(
                         "update components set mandatory = 1 where "
                         "name = '%s';" % self.__escape(name))
-                    self.__db.commit()
                     self.__incRevision(cursor)
+                    self.__db.commit()
                 else:
                     self.__db.rollback()
                 cursor.close()
@@ -678,9 +685,8 @@ class MYSQLDataBase(object):
                     cursor.execute(
                         "update components set mandatory = 0 where "
                         "name = '%s';" % self.__escape(name))
-
-                    self.__db.commit()
                     self.__incRevision(cursor)
+                    self.__db.commit()
                 else:
                     self.__db.rollback()
 
@@ -742,9 +748,9 @@ class MYSQLDataBase(object):
                     cursor.execute(
                         "delete from datasources where name = '%s';"
                         % self.__escape(name))
-
-                    self.__db.commit()
+                # the revision in the same transaction
                 self.__incRevision(cursor)
+                self.__db.commit()
                 cursor.close()
             except Exception:
                 self.__db.rollback()

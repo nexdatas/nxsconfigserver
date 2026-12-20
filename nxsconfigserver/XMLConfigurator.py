@@ -28,6 +28,7 @@ from lxml.etree import XMLParser
 from lxml import etree
 
 from .MYSQLDataBase import MYSQLDataBase as MyDB
+from .FileDataBase import FileDataBase
 from .ComponentParser import ComponentHandler
 from .Merger import Merger
 from .Errors import NonregisteredDBRecordError, WrongXMLError, WrongJSONError
@@ -103,8 +104,9 @@ class XMLConfigurator(object):
         #: (:obj:`str`) XML variables
         self.__parameters = {}
 
-        #: (:class:`nxsconfigserver.MYSQLDataBase.MYSQLDataBase`) \
-        #:        instance of MYSQLDataBase
+        #: (:class:`nxsconfigserver.MYSQLDataBase.MYSQLDataBase` or
+        #:    :class:`nxsconfigserver.FileDataBase.FileDataBase`) \
+        #:        instance of the database, selected by open()
         self.__mydb = MyDB(streams=self._streams)
 
         #: (:obj:`str`) datasource label
@@ -287,7 +289,12 @@ class XMLConfigurator(object):
     def open(self):
         """ opens database connection
 
-        :brief: It opens connection to the give database by JSON string
+        :brief: It opens connection to the give database by JSON string:
+                the MySQL database of MySQLdb connect arguments, e.g.
+                {"database": "nxsconfig", "read_default_file": "/etc/my.cnf"},
+                or with a "directory", e.g. {"directory":
+                "/var/lib/nxsconfigserver"}, the configuration directory
+                (FileDataBase), without MySQL
         """
         args = {}
         self._streams.info("XMLConfigurator::open() - Open connection")
@@ -299,7 +306,17 @@ class XMLConfigurator(object):
         except Exception:
             self._streams.info("%s" % args)
             args = {}
-        self.__mydb.connect(args)
+        backend = FileDataBase if args.get("directory") else MyDB
+        if isinstance(self.__mydb, backend) and backend is MyDB:
+            self.__mydb.connect(args)
+        else:
+            # switched only after a successful connect, e.g. not to a
+            # directory which cannot be created
+            mydb = backend(streams=self._streams)
+            mydb.connect(args)
+            if self.__mydb:
+                self.__mydb.close()
+            self.__mydb = mydb
 
     def close(self):
         """ closes database connection

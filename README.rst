@@ -28,7 +28,7 @@ Welcome to NeXuS Configuration Server's documentation!
 Authors: Jan Kotanski, Eugen Wintersberger, Halil Pasic
 
 NeXuS Configuration Server is a Tango Server with its implementation based
-on a MySQL database. It allows to store XML configuration datasources
+on a MySQL database or on a configuration directory. It allows to store XML configuration datasources
 and components. It also gives possibility to select mandatory components
 and perform the process of component merging.
 
@@ -44,7 +44,8 @@ Installation
 
 Install the dependencies:
 
-|    MySQLdb, PyTango, sphinx
+|    MySQLdb (or pymysql, not needed with a configuration directory),
+|    PyTango, lxml, sphinx
 
 From sources
 ^^^^^^^^^^^^
@@ -170,6 +171,53 @@ all required and dependent components, connected to them datasources and
 provided values of the variables. As a result it returns a single XML string.
 This XML string can be pass directly into the dedicated Tango Data Writer
 attribute.
+
+-----------------------
+Configuration directory
+-----------------------
+
+Instead of a MySQL database the configuration can be stored in a directory,
+e.g. for tests, containers or small setups without a MySQL server. It is
+selected by a ``directory`` in JSONSettings
+
+.. code-block:: python
+
+    cnfServer.JSONSettings = '{"directory": "/var/lib/nxsconfigserver"}'
+    cnfServer.Open()
+
+The directory is created if it does not exist, with the layout
+
+.. code-block:: console
+
+    <directory>/components/<name>.xml
+    <directory>/datasources/<name>.ds.xml
+    <directory>/selections/<name>.json
+    <directory>/mandatory.json      # list of the mandatory components
+    <directory>/revision            # configuration revision
+
+so that the files can be versioned with git, and components and
+datasources created as files, e.g. by ``nxscreate``, can be copied into it.
+The names are percent-encoded in the file names apart from letters,
+digits and ``_-.~``, e.g. ``a/b`` as ``a%2Fb``. The files are written
+atomically and the changes are serialized by a lock of
+``<directory>/.lock``, so that the server and tools can use the directory
+at the same time; it has to be on a local filesystem, as the locks of
+network filesystems are not reliable, and used by one server.
+
+Files changed outside the server, e.g. by ``git pull`` or copied, do not
+change the revision, i.e. the ``Version`` attribute, by which clients
+cache the configuration: increase the number in ``<directory>/revision``
+as well. Their names have to be encoded as above, e.g. ``my%20comp.xml``
+for ``my comp``; other files are skipped with a warning.
+
+A configuration is copied between a MySQL database and a directory, in
+both directions, with
+
+.. code-block:: console
+
+    tools/copyConfiguration.py \
+        '{"database": "nxsconfig", "read_default_file": "/etc/my.cnf"}' \
+        '{"directory": "/var/lib/nxsconfigserver"}'
 
 
 

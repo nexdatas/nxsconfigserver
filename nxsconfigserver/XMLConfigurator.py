@@ -505,7 +505,7 @@ class XMLConfigurator(object):
         """
         return self.__dependentComponents(names, deps)[0]
 
-    def __dependentComponents(self, names, deps=None, xmls=None):
+    def __dependentComponents(self, names, deps=None, xmls=None, refs=None):
         """ provides dependent components and their xml
 
         :param names: component names to check
@@ -514,6 +514,9 @@ class XMLConfigurator(object):
         :type deps: :obj:`dict` <:obj:`str`, :obj:`str`>
         :param xmls: dictionery with xml of the fetched components
         :type xmls: :obj:`dict` <:obj:`str`, :obj:`str`>
+        :param refs: dictionery with the components referred by the fetched
+                     ones, found once
+        :type refs: :obj:`dict` <:obj:`str`, :obj:`list` <:obj:`str`>>
         :returns: list of depending components and the xml of the fetched
                   components
         :rtype: (:obj:`list` <:obj:`str`>,
@@ -524,6 +527,7 @@ class XMLConfigurator(object):
             # the components fetched level by level, with a query for each
             # level, not for each component, without the ones of deps
             xmls = {}
+            refs = {}
             level = list(dict.fromkeys(nm for nm in names if nm not in dps))
             while level:
                 fetched = self.__mydb.components(level)
@@ -531,10 +535,14 @@ class XMLConfigurator(object):
                     # e.g. without an open database: as before
                     break
                 xmls.update(zip(level, fetched))
+                for nm in level:
+                    if xmls[nm]:
+                        refs[nm] = self.__findElements(
+                            xmls[nm], self.__cpLabel)
                 level = list(dict.fromkeys(
-                    dn for nm in level if xmls.get(nm)
-                    for dn in self.__findElements(xmls[nm], self.__cpLabel)
+                    dn for nm in level for dn in refs.get(nm, [])
                     if dn not in xmls and dn not in dps))
+        refs = refs if refs is not None else {}
         for nm in names:
             if nm not in dps:
                 dps[nm] = []
@@ -543,8 +551,9 @@ class XMLConfigurator(object):
                 else:
                     cpl = self.__mydb.components([nm])
                 if cpl and cpl[0]:
-                    dps[nm] = self.__findElements(cpl[0], self.__cpLabel)
-                    self.__dependentComponents(dps[nm], dps, xmls)
+                    dps[nm] = refs[nm] if nm in refs else \
+                        self.__findElements(cpl[0], self.__cpLabel)
+                    self.__dependentComponents(dps[nm], dps, xmls, refs)
         return list(dps.keys()), xmls
 
     def dataSources(self, names, _=None):
@@ -921,13 +930,12 @@ class XMLConfigurator(object):
         """
         names = list(dict.fromkeys(names))
         values = {}
-        if len(names) > 1 and fetch is not None:
+        if names and fetch is not None:
             try:
-                # the missing ones are reported by funValue
+                # also one name, e.g. used many times; the missing ones are
+                # reported by funValue
                 values = fetch(names)
-            except Exception:
-                # e.g. a missing one or a database error: reported by
-                # funValue of the name as before
+            except NonregisteredDBRecordError:
                 values = {}
 
         def value(nms, default=None):

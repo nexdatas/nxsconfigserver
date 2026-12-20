@@ -701,6 +701,8 @@ class Merger(object):
         """
         self.__root = None
         rootDef = None
+        #: the texts of the definitions, each one once
+        texts = []
         for cp in components:
             dcp = None
             if cp:
@@ -714,17 +716,20 @@ class Merger(object):
                 if dcp.tag != "definition":
                     raise UndefinedTagError("<definition> not defined")
                 rootDef = dcp
+                if rootDef.text and rootDef.text.strip():
+                    texts.append(rootDef.text.strip())
             else:
                 if dcp.tag != "definition":
                     raise UndefinedTagError("<definition> not defined")
                 for cd in dcp:
                     rootDef.append(cd)
-                txt = self.__getText(dcp)
-                if txt and str(txt).strip():
-                    if not rootDef.text:
-                        rootDef.text = txt
-                    elif rootDef.text != txt:
+                txt = str(self.__getText(dcp) or "").strip()
+                if txt and txt not in texts:
+                    texts.append(txt)
+                    if rootDef.text and rootDef.text.strip():
                         rootDef.text += "\n" + txt
+                    else:
+                        rootDef.text = txt
 
     def toString(self):
         """ Converts DOM tree to string

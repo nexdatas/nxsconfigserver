@@ -7,6 +7,8 @@
 	* components and datasources fetched with query parameters, not with escaped names in the queries
 	* dependentComponents: an empty deps dictionary filled
 	* tests of the sibling merging and of the batched queries without a database (Batch_test)
+	* database errors of the datasources of a component reported, not swallowed
+	* Merger: the texts of the component definitions merged once each
 	* tagged as v2.29.0
 
 2026-12-01 Jan Kotanski <jankotan@gmail.com>

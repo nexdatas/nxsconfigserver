@@ -284,6 +284,8 @@ class MYSQLDataBase(object):
                 # returned their records with another spelling, e.g. as
                 # the names are compared case-insensitively
                 alone = set()
+                # the found names as compared by the database, roughly
+                keys = set()
                 for i in range(0, len(unique), self.CHUNK):
                     chunk = unique[i:i + self.CHUNK]
                     if len(chunk) < 2:
@@ -297,15 +299,18 @@ class MYSQLDataBase(object):
                     for row in cursor.fetchall():
                         if row and row[0] in inchunk:
                             found[row[0]] = row[1]
+                            keys.add(row[0].lower().rstrip())
                         elif row:
                             other = True
-                    keys = {nm.lower().rstrip() for nm in found}
                     for nm in chunk:
                         if nm not in found and (
                                 other or nm.lower().rstrip() in keys):
                             alone.add(nm)
+                tried = set()
                 for ar in names:
-                    if ar not in found and ar in alone:
+                    if ar not in found and ar in alone and ar not in tried:
+                        # once, also a missing one asked many times
+                        tried.add(ar)
                         cursor.execute(
                             "select xml from %s where name = %%s;" % table,
                             (ar,))

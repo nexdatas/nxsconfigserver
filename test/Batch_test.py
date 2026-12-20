@@ -158,6 +158,14 @@ class MYSQLDataBaseBatchTest(unittest.TestCase):
                 "Component nothere not registered in the database"):
             self.db.components(["nothere"])
 
+    def test_missing_repeated(self):
+        # Ds1 returns ds1, so nope is fetched alone, but only once
+        self.assertEqual(
+            self.db.existingDataSources(["Ds1", "nope", "nope", "nope"]),
+            {"Ds1": "<datasource>1</datasource>"})
+        self.assertEqual([p for _, p in self.conn.queries],
+                         [["Ds1", "nope"], ["Ds1"], ["nope"]])
+
     def test_existing(self):
         self.assertEqual(
             self.db.existingDataSources(["ds1", "nothere", "ds3", "ds1"]),
@@ -184,6 +192,56 @@ class FakeDB(object):
             raise NonregisteredDBRecordError(
                 "Component %s not registered in the database" % missing[0])
         return [self.comps[nm] for nm in names]
+
+
+class FakeDSDB(object):
+    """ database of XMLConfigurator with datasources """
+
+    def __init__(self, error=None):
+        self.calls = []
+        self.error = error
+
+    def availableDataSources(self):
+        return ["mot01", "mot02"]
+
+    def dataSources(self, names):
+        self.calls.append(("dataSources", list(names)))
+        return ['<datasource name="%s" type="TANGO"><device name="a/b/c"/>'
+                '<record name="Position"/></datasource>' % nm
+                for nm in names]
+
+    def existingDataSources(self, names):
+        self.calls.append(("existingDataSources", list(names)))
+        if self.error:
+            raise self.error
+        return dict(zip(names, self.dataSources(names)))
+
+
+class AttachDataSourcesTest(unittest.TestCase):
+    """ datasources of a component fetched at once """
+
+    def attach(self, db, component):
+        conf = XMLConfigurator()
+        conf._XMLConfigurator__mydb = db
+        return conf._XMLConfigurator__attachDataSources(component)
+
+    def test_one_used_many_times(self):
+        db = FakeDSDB()
+        comp = "<definition>%s</definition>" % "".join(
+            "<field name='f%d'>$datasources.mot01</field>" % i
+            for i in range(20))
+        res = self.attach(db, comp)
+        self.assertEqual(res.count('<datasource name="mot01"'), 20)
+        self.assertEqual(db.calls, [("existingDataSources", ["mot01"]),
+                                    ("dataSources", ["mot01"])])
+
+    def test_database_error(self):
+        # not swallowed, e.g. a lost connection
+        db = FakeDSDB(error=RuntimeError("MySQL server has gone away"))
+        self.assertRaises(
+            RuntimeError, self.attach, db,
+            "<definition>$datasources.mot01 $datasources.mot02"
+            "</definition>")
 
 
 class DependentComponentsTest(unittest.TestCase):

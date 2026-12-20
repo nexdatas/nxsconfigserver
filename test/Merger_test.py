@@ -2902,6 +2902,19 @@ class MergerSiblingsTest(unittest.TestCase):
             "<?xml version='1.0' encoding='utf-8'?><definition>"
             '$components.b<group type="NXentry" name="e" /></definition>')
 
+    def test_root_texts_once(self):
+        xmls = ['<definition>X</definition>', '<definition>Y</definition>',
+                '<definition>X</definition>']
+        self.assertEqual(
+            self.merged(xmls),
+            "<?xml version='1.0' encoding='utf-8'?><definition>X\nY"
+            "</definition>")
+        xmls = ['<definition>\n  </definition>', '<definition>X</definition>']
+        self.assertEqual(
+            self.merged(xmls),
+            "<?xml version='1.0' encoding='utf-8'?><definition>X"
+            "</definition>")
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -519,12 +519,12 @@ class XMLConfigurator(object):
         :rtype: (:obj:`list` <:obj:`str`>,
                  :obj:`dict` <:obj:`str`, :obj:`str`>)
         """
-        dps = deps if deps else {}
+        dps = deps if deps is not None else {}
         if xmls is None:
             # the components fetched level by level, with a query for each
-            # level, not for each component
+            # level, not for each component, without the ones of deps
             xmls = {}
-            level = list(dict.fromkeys(names))
+            level = list(dict.fromkeys(nm for nm in names if nm not in dps))
             while level:
                 fetched = self.__mydb.components(level)
                 if len(fetched) != len(level):
@@ -534,7 +534,7 @@ class XMLConfigurator(object):
                 level = list(dict.fromkeys(
                     dn for nm in level if xmls.get(nm)
                     for dn in self.__findElements(xmls[nm], self.__cpLabel)
-                    if dn not in xmls))
+                    if dn not in xmls and dn not in dps))
         for nm in names:
             if nm not in dps:
                 dps[nm] = []
@@ -927,10 +927,9 @@ class XMLConfigurator(object):
                     values = fetch(names)
                 else:
                     values = dict(zip(names, funValue(names, None)))
-            except NonregisteredDBRecordError:
-                values = {}
             except Exception:
-                # e.g. a database error: reported by funValue as before
+                # e.g. a missing one or a database error: reported by
+                # funValue of the name as before
                 values = {}
 
         def value(nms, default=None):

@@ -334,7 +334,6 @@ class Merger(object):
         if node is not None:
 
             children = list(node)
-            c1 = 0
             if str(node.tag) in self.switchable and self.switchdatasources:
                 # print("NODE", node.tag, node.get("name"))
                 self.__switch(node)
@@ -413,7 +412,8 @@ class Merger(object):
                 unnamed.setdefault(child.tag, []).append(ic)
         merged = set()
         for c1, child1 in enumerate(children):
-            if c1 in merged:
+            if c1 in merged or child1.getparent() is not node:
+                # merged or removed, e.g. a CLIENT one by a TANGO one
                 continue
             tag = child1.tag
             name1 = child1.get("name")
@@ -459,6 +459,13 @@ class Merger(object):
             return
         child1 = children[c1]
         child2 = children[c2]
+        # removed ones, e.g. by __areMergeable as a CLIENT one of a TANGO
+        # one, are not merged, e.g. a later child into a removed one
+        if child1.getparent() is not node:
+            return
+        if child2.getparent() is not node:
+            merged.add(c2)
+            return
         if child1 != child2 and \
                 self.__areMergeable(child1, child2, ancestors, node):
             self.__mergeNodes(child1, child2, node)

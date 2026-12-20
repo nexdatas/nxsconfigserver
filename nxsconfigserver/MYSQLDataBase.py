@@ -265,8 +265,10 @@ class MYSQLDataBase(object):
                          errors of the missing ones
         :type existing: :obj:`bool`
         :returns: list of the xml of the records, in the order of names,
-                  or the dictionary of the existing ones: name, xml
-        :rtype: :obj:`list` <:obj:`str`>
+                  or with existing the dictionary of the existing ones:
+                  name, xml
+        :rtype: :obj:`list` <:obj:`str`> or
+                :obj:`dict` <:obj:`str`, :obj:`str`>
         """
         argout = []
         found = {}
@@ -304,7 +306,8 @@ class MYSQLDataBase(object):
                         raise NonregisteredDBRecordError(
                             "%s %s not registered in the database"
                             % (label, ar))
-                    argout.append(found[ar])
+                    if not existing:
+                        argout.append(found[ar])
                 cursor.close()
             except Exception:
                 if cursor:

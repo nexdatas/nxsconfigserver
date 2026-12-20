@@ -26,8 +26,12 @@ import json
 try:
     import MySQLdb
 except ImportError:
-    import pymysql as MySQLdb
-    MySQLdb.install_as_MySQLdb()
+    try:
+        import pymysql as MySQLdb
+        MySQLdb.install_as_MySQLdb()
+    except ImportError:
+        # e.g. only with a configuration directory, i.e. FileDataBase
+        MySQLdb = None
 
 
 from .Errors import NonregisteredDBRecordError
@@ -68,6 +72,9 @@ class MYSQLDataBase(object):
         if self._streams:
             self._streams.debug(
                 "MYSQLDataBase::connect() - connect: %s" % args)
+        if MySQLdb is None:
+            raise ImportError(
+                "MYSQLDataBase: neither MySQLdb nor pymysql is installed")
         argstr = json.dumps(args)
         if self.__argstr == argstr and self.__db.open:
             try:

@@ -192,28 +192,7 @@ class MYSQLDataBase(object):
         :returns: list of given components
         :rtype: :obj:`list` <:obj:`str`>
         """
-        argout = []
-        if self.__db is not None:
-            try:
-                self.__ping()
-                if not self.__db.open:
-                    self.connect(self.__args)
-                cursor = self.__db.cursor()
-                for ar in names:
-                    cursor.execute(
-                        "select xml from components where name = '%s';"
-                        % self.__escape(ar))
-                    data = cursor.fetchone()
-                    if not data or not data[0]:
-                        raise NonregisteredDBRecordError(
-                            "Component %s not registered in the database" % ar)
-                    argout.append(data[0])
-                cursor.close()
-            except Exception:
-                if cursor:
-                    cursor.close()
-                raise
-        return argout
+        return self.__records("components", names, "Component")
 
     def selections(self, names):
         """ fetches the required selections
@@ -225,6 +204,7 @@ class MYSQLDataBase(object):
         """
         argout = []
         if self.__db is not None:
+            cursor = None
             try:
                 self.__ping()
                 if not self.__db.open:
@@ -254,29 +234,103 @@ class MYSQLDataBase(object):
         :returns: list of given datasources
         :rtype: :obj:`list` <:obj:`str`>
         """
+        return self.__records("datasources", names, "DataSource")
+
+    def existingDataSources(self, names):
+        """ fetches the existing datasources of the given ones
+
+        :param names: list of datasource names
+        :type names: :obj:`list` <:obj:`str`>
+        :returns: dictionary of the existing datasources: name, xml
+        :rtype: :obj:`dict` <:obj:`str`, :obj:`str`>
+        """
+        return self.__records("datasources", names, "DataSource",
+                              existing=True)
+
+    #: (:obj:`int`) maximal number of names in one query
+    CHUNK = 500
+
+    def __records(self, table, names, label, existing=False):
+        """ fetches the xml of the given records with a query for many
+        names; a name which is not returned as it is, e.g. as the names are
+        compared case-insensitively, is fetched alone as before
+
+        :param table: table name, i.e. components or datasources
+        :type table: :obj:`str`
+        :param names: list of record names
+        :type names: :obj:`list` <:obj:`str`>
+        :param label: record label of the error message
+        :type label: :obj:`str`
+        :param existing: a dictionary of the existing records, without
+                         errors of the missing ones
+        :type existing: :obj:`bool`
+        :returns: list of the xml of the records, in the order of names,
+                  or with existing the dictionary of the existing ones:
+                  name, xml
+        :rtype: :obj:`list` <:obj:`str`> or
+                :obj:`dict` <:obj:`str`, :obj:`str`>
+        """
         argout = []
+        found = {}
         if self.__db is not None:
+            cursor = None
             try:
                 self.__ping()
                 if not self.__db.open:
                     self.connect(self.__args)
                 cursor = self.__db.cursor()
-                for ar in names:
+                unique = list(dict.fromkeys(names))
+                # names fetched alone as before, as the query may have
+                # returned their records with another spelling, e.g. as
+                # the names are compared case-insensitively
+                alone = set()
+                # the found names as compared by the database, roughly
+                keys = set()
+                for i in range(0, len(unique), self.CHUNK):
+                    chunk = unique[i:i + self.CHUNK]
+                    if len(chunk) < 2:
+                        alone.update(chunk)
+                        continue
                     cursor.execute(
-                        "select xml from datasources where name = '%s';"
-                        % self.__escape(ar))
-                    data = cursor.fetchone()
-                    if not data or not data[0]:
+                        "select name, xml from %s where name in (%s);"
+                        % (table, ", ".join(["%s"] * len(chunk))), chunk)
+                    inchunk = set(chunk)
+                    other = False
+                    for row in cursor.fetchall():
+                        if row and row[0] in inchunk:
+                            found[row[0]] = row[1]
+                            keys.add(row[0].lower().rstrip())
+                        elif row:
+                            other = True
+                    for nm in chunk:
+                        if nm not in found and (
+                                other or nm.lower().rstrip() in keys):
+                            alone.add(nm)
+                tried = set()
+                for ar in names:
+                    if ar not in found and ar in alone and ar not in tried:
+                        # once, also a missing one asked many times
+                        tried.add(ar)
+                        cursor.execute(
+                            "select xml from %s where name = %%s;" % table,
+                            (ar,))
+                        data = cursor.fetchone()
+                        found[ar] = data[0] if data else None
+                    if not found.get(ar) and existing:
+                        found.pop(ar, None)
+                        continue
+                    if not found.get(ar):
                         raise NonregisteredDBRecordError(
-                            "DataSource %s not registered in the database"
-                            % ar)
-                    argout.append(data[0])
+                            "%s %s not registered in the database"
+                            % (label, ar))
+                    if not existing:
+                        argout.append(found[ar])
                 cursor.close()
             except Exception:
                 if cursor:
                     cursor.close()
                 raise
-        return argout
+        return found if existing else argout
 
     def availableComponents(self):
         """ fetches the names of available components
@@ -286,6 +340,7 @@ class MYSQLDataBase(object):
         """
         argout = []
         if self.__db is not None:
+            cursor = None
             try:
                 self.__ping()
                 cursor = self.__db.cursor()
@@ -308,6 +363,7 @@ class MYSQLDataBase(object):
         """
         argout = []
         if self.__db is not None:
+            cursor = None
             try:
                 self.__ping()
                 cursor = self.__db.cursor()
@@ -330,6 +386,7 @@ class MYSQLDataBase(object):
         """
         argout = []
         if self.__db is not None:
+            cursor = None
             try:
                 self.__ping()
                 if not self.__db.open:
@@ -354,6 +411,7 @@ class MYSQLDataBase(object):
         :type xml: :obj:`str`
         """
         if self.__db is not None:
+            cursor = None
             try:
                 self.__ping()
                 if not self.__db.open:
@@ -404,6 +462,7 @@ class MYSQLDataBase(object):
         :type xml: :obj:`str`
         """
         if self.__db is not None:
+            cursor = None
             try:
                 self.__ping()
                 if not self.__db.open:
@@ -452,6 +511,7 @@ class MYSQLDataBase(object):
         :type selection: :obj:`str`
         """
         if self.__db is not None:
+            cursor = None
             try:
                 self.__ping()
                 if not self.__db.open:
@@ -498,6 +558,7 @@ class MYSQLDataBase(object):
         :type name: :obj:`str`
         """
         if self.__db is not None:
+            cursor = None
             try:
                 self.__ping()
                 if not self.__db.open:
@@ -533,6 +594,7 @@ class MYSQLDataBase(object):
         :type name: :obj:`str`
         """
         if self.__db is not None:
+            cursor = None
             try:
                 self.__ping()
                 if not self.__db.open:
@@ -567,6 +629,7 @@ class MYSQLDataBase(object):
         :type name: :obj:`str`
         """
         if self.__db is not None:
+            cursor = None
             try:
                 self.__ping()
                 if not self.__db.open:
@@ -601,6 +664,7 @@ class MYSQLDataBase(object):
         :type name: :obj:`str`
         """
         if self.__db is not None:
+            cursor = None
             try:
                 self.__ping()
                 if not self.__db.open:
@@ -639,6 +703,7 @@ class MYSQLDataBase(object):
         """
         argout = []
         if self.__db is not None:
+            cursor = None
             try:
                 self.__ping()
                 if not self.__db.open:
@@ -663,6 +728,7 @@ class MYSQLDataBase(object):
         :type name: :obj:`str`
         """
         if self.__db is not None:
+            cursor = None
             try:
                 self.__ping()
                 if not self.__db.open:

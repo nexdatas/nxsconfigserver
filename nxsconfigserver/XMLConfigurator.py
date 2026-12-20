@@ -503,15 +503,58 @@ class XMLConfigurator(object):
         :returns: list of depending components
         :rtype: :obj:`list` <:obj:`str`>
         """
-        dps = deps if deps else {}
+        return self.__dependentComponents(names, deps)[0]
+
+    def __dependentComponents(self, names, deps=None, xmls=None, refs=None):
+        """ provides dependent components and their xml
+
+        :param names: component names to check
+        :type names: :obj:`list` <:obj:`str`>
+        :param deps: dictionery with dependent components
+        :type deps: :obj:`dict` <:obj:`str`, :obj:`str`>
+        :param xmls: dictionery with xml of the fetched components
+        :type xmls: :obj:`dict` <:obj:`str`, :obj:`str`>
+        :param refs: dictionery with the components referred by the fetched
+                     ones, found once
+        :type refs: :obj:`dict` <:obj:`str`, :obj:`list` <:obj:`str`>>
+        :returns: list of depending components and the xml of the fetched
+                  components
+        :rtype: (:obj:`list` <:obj:`str`>,
+                 :obj:`dict` <:obj:`str`, :obj:`str`>)
+        """
+        dps = deps if deps is not None else {}
+        if xmls is None:
+            # the components fetched level by level, with a query for each
+            # level, not for each component, without the ones of deps
+            xmls = {}
+            refs = {}
+            level = list(dict.fromkeys(nm for nm in names if nm not in dps))
+            while level:
+                fetched = self.__mydb.components(level)
+                if len(fetched) != len(level):
+                    # e.g. without an open database: as before
+                    break
+                xmls.update(zip(level, fetched))
+                for nm in level:
+                    if xmls[nm]:
+                        refs[nm] = self.__findElements(
+                            xmls[nm], self.__cpLabel)
+                level = list(dict.fromkeys(
+                    dn for nm in level for dn in refs.get(nm, [])
+                    if dn not in xmls and dn not in dps))
+        refs = refs if refs is not None else {}
         for nm in names:
             if nm not in dps:
                 dps[nm] = []
-                cpl = self.__mydb.components([nm])
-                if cpl:
-                    dps[nm] = self.__findElements(cpl[0], self.__cpLabel)
-                    self.dependentComponents(dps[nm], dps)
-        return list(dps.keys())
+                if nm in xmls:
+                    cpl = [xmls[nm]]
+                else:
+                    cpl = self.__mydb.components([nm])
+                if cpl and cpl[0]:
+                    dps[nm] = refs[nm] if nm in refs else \
+                        self.__findElements(cpl[0], self.__cpLabel)
+                    self.__dependentComponents(dps[nm], dps, xmls, refs)
+        return list(dps.keys()), xmls
 
     def dataSources(self, names, _=None):
         """ fetches the required datasources
@@ -765,6 +808,15 @@ class XMLConfigurator(object):
         :returns: component with attached variables
         :rtype: :obj:`str`
         """
+        if tag:
+            # the elements fetched together, with a query for all
+            keys = set(keys)
+            funValue = self.__prefetched(
+                funValue, [nm for nm in self.__findElements(
+                    component, label, rechars=r"[\w.]+") if nm in keys],
+                getattr(self.__mydb, "existingDataSources", None)
+                if tag == "datasource" else None)
+        dscache = {}
         index = component.find("$%s%s" % (label, self.__delimiter))
         while index != -1:
             defsubc = None
@@ -818,7 +870,9 @@ class XMLConfigurator(object):
                     raise NonregisteredDBRecordError(
                         "The %s %s of %s not registered" % (
                             tag if tag else "variable", name, component))
-                if tag and xmlds:
+                if tag and xmlds and name in dscache:
+                    ds = dscache[name]
+                elif tag and xmlds:
                     root = et.fromstring(
                         bytes(xmlds[0], "UTF-8"),
                         parser=XMLParser(collect_ids=False))
@@ -837,6 +891,7 @@ class XMLConfigurator(object):
                             "The %s %s of %s not registered" % (
                                 tag if tag else "variable", name, component))
                     ds = "\n" + ds
+                    dscache[name] = ds
                 else:
                     ds = xmlds[0] if (xmlds or not onlyexisting) else None
                 if xmlds:
@@ -856,6 +911,38 @@ class XMLConfigurator(object):
                     "The %s %s of %s not registered" % (
                         tag if tag else "variable", name, component))
         return component
+
+    @classmethod
+    def __prefetched(cls, funValue, names, fetch=None):
+        """ provides funValue with the values of the given names fetched at
+        once, the other names are fetched by funValue as before
+
+        :param funValue: function of element values: names, default
+        :type funValue: :obj:`instancemethod`
+        :param names: element names
+        :type names: :obj:`list` <:obj:`str`>
+        :param fetch: function of a dictionary of the existing values of
+                      the names, e.g. existingDataSources of the database;
+                      without it nothing is fetched at once
+        :type fetch: :obj:`instancemethod`
+        :returns: function of element values
+        :rtype: :obj:`instancemethod`
+        """
+        names = list(dict.fromkeys(names))
+        values = {}
+        if names and fetch is not None:
+            try:
+                # also one name, e.g. used many times; the missing ones are
+                # reported by funValue
+                values = fetch(names)
+            except NonregisteredDBRecordError:
+                values = {}
+
+        def value(nms, default=None):
+            if len(nms) == 1 and values.get(nms[0]):
+                return [values[nms[0]]]
+            return funValue(nms, default)
+        return value
 
     def __attachVariables(self, component, cpvars=None):
         """ attaches variables to component
@@ -955,11 +1042,17 @@ class XMLConfigurator(object):
         if self.__mydb:
             cached = [nm for nm in names if nm.startswith("__configuration_")]
             if cached:
-                allnames = self.dependentComponents(list(set(names)))
+                allnames, xmls = self.__dependentComponents(
+                    list(set(names)))
             else:
-                allnames = self.dependentComponents(
+                allnames, xmls = self.__dependentComponents(
                     list(set(self.__mydb.mandatory() + names)))
-            comps = self.__mydb.components(list(set(allnames)))
+            allnames = list(set(allnames))
+            # fetched by __dependentComponents
+            if all(nm in xmls for nm in allnames):
+                comps = [xmls[nm] for nm in allnames]
+            else:
+                comps = self.__mydb.components(allnames)
             xml = self.__merge(comps, skip=withVariables)
             if withVariables:
                 xml = self.__attachDataSources(

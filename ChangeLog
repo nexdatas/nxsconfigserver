@@ -1,3 +1,16 @@
+2026-12-20 Jan Kotanski <jankotan@gmail.com>
+	* faster merging of components: siblings compared only with the ones of the same tag and name or without name
+	* components and datasources fetched with a query for many names (and the dependent components level by level), datasources of a component fetched at once
+	* removed elements of TANGO/CLIENT or INIT/STEP conflicts not merged with their later siblings, whose content was lost
+	* Merger: the first component without text in its definition (TypeError)
+	* MYSQLDataBase: the database errors instead of UnboundLocalError, existingDataSources
+	* components and datasources fetched with query parameters, not with escaped names in the queries
+	* dependentComponents: an empty deps dictionary filled
+	* tests of the sibling merging and of the batched queries without a database (Batch_test)
+	* database errors of the datasources of a component reported, not swallowed
+	* Merger: the texts of the component definitions merged once each
+	* tagged as v2.29.0
+
 2026-12-01 Jan Kotanski <jankotan@gmail.com>
 	* add checks for internal components (#137)
 	* tagged as v2.28.0

@@ -236,6 +236,17 @@ class FileDataBaseTest(unittest.TestCase):
         self.db.deleteComponent("nothere")
         self.assertEqual(rev(), 4)
 
+    def test_mandatory_stale(self):
+        # removed outside the server: the name removed, the revision kept
+        self.db.storeComponent("cp1", "<definition/>")
+        self.db.setMandatory("cp1")
+        rev = int(self.db.version())
+        os.unlink(os.path.join(self.dir, "components", "cp1.xml"))
+        self.db.deleteComponent("cp1")
+        self.assertEqual(int(self.db.version()), rev)
+        with open(os.path.join(self.dir, "mandatory.json")) as fl:
+            self.assertEqual(json.load(fl), [])
+
     def test_mandatory_wrong_names(self):
         # names of no file in a file edited by hand, e.g. an empty one
         self.db.storeComponent("cp1", "<definition/>")
@@ -370,6 +381,11 @@ class XMLConfiguratorFileTest(unittest.TestCase):
         self.conf.jsonsettings = json.dumps({"directory": blocker + "/sub"})
         self.assertRaises(OSError, self.conf.open)
         self.assertEqual(self.conf.availableComponents(), [])
+        # changes are errors, not lost
+        self.assertRaises(NonregisteredDBRecordError,
+                          self.conf.storeComponent, "cp2")
+        self.assertRaises(NonregisteredDBRecordError,
+                          self.conf.deleteComponent, "cp1")
         # and again with the directory
         self.conf.jsonsettings = json.dumps({"directory": self.dir})
         self.conf.open()
@@ -379,6 +395,18 @@ class XMLConfiguratorFileTest(unittest.TestCase):
         # the error of FileDataBase, not of MySQL
         self.conf.jsonsettings = json.dumps({"directory": ""})
         self.assertRaisesRegex(ValueError, "no directory", self.conf.open)
+
+    def test_selected(self):
+        sel = FileDataBase.isSelected
+        self.assertTrue(sel({"directory": "/a"}))
+        self.assertTrue(sel({"directory": "/a", "database": "x"}))
+        # an error of FileDataBase
+        self.assertTrue(sel({"directory": ""}))
+        self.assertTrue(sel({"directory": None}))
+        # MySQL arguments, e.g. of a template
+        self.assertFalse(sel({"directory": None, "database": "x"}))
+        self.assertFalse(sel({"database": "x"}))
+        self.assertFalse(sel({}))
 
     def test_switch_back(self):
         # another directory and back to MySQL settings switch the backend

@@ -306,24 +306,28 @@ class XMLConfigurator(object):
         except Exception:
             self._streams.info("%s" % args)
             args = {}
-        # also an empty directory, with the error of FileDataBase
-        backend = FileDataBase if "directory" in args else MyDB
+        backend = FileDataBase if FileDataBase.isSelected(args) else MyDB
         if isinstance(self.__mydb, backend) and backend is MyDB:
             self.__mydb.connect(args)
         else:
             mydb = backend(streams=self._streams)
+            olddb = self.__mydb
             try:
                 mydb.connect(args)
             except Exception:
-                # not connected, as after a failed MySQL connect, i.e. not
-                # using the previous database any more
-                if self.__mydb:
-                    self.__mydb.close()
-                self.__mydb = MyDB(streams=self._streams)
+                # not connected, i.e. not using the previous database any
+                # more, with errors of changes as an unconnected FileDataBase
+                self.__mydb = FileDataBase(streams=self._streams)
                 raise
-            if self.__mydb:
-                self.__mydb.close()
-            self.__mydb = mydb
+            else:
+                self.__mydb = mydb
+            finally:
+                if olddb:
+                    try:
+                        olddb.close()
+                    except Exception as e:
+                        self._streams.warn(
+                            "XMLConfigurator::open() - close: %s" % e)
 
     def close(self):
         """ closes database connection

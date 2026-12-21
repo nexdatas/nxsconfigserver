@@ -26,9 +26,10 @@ of NXSConfigServer, e.g.
       '{"directory": "/var/lib/nxsconfigserver"}'
 
 and back. The records of the target are added or overwritten, the other
-ones are kept; -n only lists the records. Names which the target does not
-distinguish, i.e. differing only in the letter case for a MySQL database
-or a directory on a case-insensitive filesystem, are not copied.
+ones are kept; -n only lists the records. Names which a directory on a
+case-insensitive filesystem does not distinguish, i.e. differing only in
+the letter case, are not copied; records of a MySQL database with a
+case-insensitive collation overwritten by such names are reported.
 """
 
 import argparse
@@ -49,7 +50,8 @@ def database(settings):
     :rtype: :class:`MYSQLDataBase` or :class:`FileDataBase`
     """
     args = json.loads(settings)
-    db = FileDataBase() if args.get("directory") else MYSQLDataBase()
+    # as selected by NXSConfigServer
+    db = FileDataBase() if FileDataBase.isSelected(args) else MYSQLDataBase()
     db.connect(args)
     return db
 
@@ -133,40 +135,61 @@ def fetch(fun, names, label):
         return records
 
 
-def collisions(names, spaces=True):
-    """ the names which the target may not distinguish, i.e. differing
-    only in the letter case or, for a MySQL database, trailing spaces
+def mysqlKey(name):
+    """ the name as compared by a case-insensitive MySQL collation, i.e.
+    without the letter case and trailing spaces
+
+    :param name: record name
+    :type name: :obj:`str`
+    :returns: comparison key
+    :rtype: :obj:`str`
+    """
+    return name.lower().rstrip()
+
+
+def fileKey(name):
+    """ the file name of the record name as compared by a case-insensitive
+    filesystem, i.e. the percent-encoded name without the letter case
+
+    :param name: record name
+    :type name: :obj:`str`
+    :returns: comparison key
+    :rtype: :obj:`str`
+    """
+    try:
+        return FileDataBase.encode(name).lower()
+    except Exception:
+        # an error of the store
+        return name
+
+
+def collisions(names, key):
+    """ the names which the target may not distinguish
 
     :param names: record names
     :type names: :obj:`list` <:obj:`str`>
-    :param spaces: also trailing spaces
-    :type spaces: :obj:`bool`
+    :param key: comparison key of the target
+    :type key: :obj:`function`
     :returns: groups of colliding names
     :rtype: :obj:`list` < :obj:`list` <:obj:`str`> >
     """
     groups = {}
     for nm in names:
-        key = nm.lower()
-        groups.setdefault(key.rstrip() if spaces else key, []).append(nm)
-    return [grp for grp in groups.values() if len(grp) > 1]
+        groups.setdefault(key(nm), []).append(nm)
+    return [sorted(set(grp)) for grp in groups.values()
+            if len(set(grp)) > 1]
 
 
-def caseInsensitive(dst):
-    """ if the target may not distinguish the letter case of names, i.e.
-    a MySQL database with a case-insensitive collation or a directory on
-    a case-insensitive filesystem, e.g. of macOS
+def caseInsensitiveDirectory(dst):
+    """ if the target directory is on a case-insensitive filesystem,
+    e.g. of macOS
 
     :param dst: target database
-    :type dst: :class:`MYSQLDataBase` or :class:`FileDataBase`
-    :returns: if the letter case may not be distinguished
+    :type dst: :class:`FileDataBase`
+    :returns: if the letter case is not distinguished
     :rtype: :obj:`bool`
     """
-    if isinstance(dst, MYSQLDataBase):
-        # the tables of nxsconfigserver-db have BINARY, i.e. case-sensitive,
-        # names, but not ones created otherwise
-        return True
-    directory = dst.directory
-    return os.path.exists(os.path.join(directory, "COMPONENTS"))
+    return os.path.exists(os.path.join(dst.directory, "COMPONENTS"))
 
 
 def version(dst):
@@ -180,32 +203,132 @@ def version(dst):
     try:
         return dst.version()
     except Exception as e:
-        FAILED.append("revision")
-        return "unknown (%s)" % e
+        print("WARNING: target revision not read: %s" % e)
+        return "unknown"
 
 
-def without(names, label, spaces):
-    """ the names without the colliding ones, which are reported as not
-    copied, i.e. without overwriting each other in the target
+class Kind(object):
+    """ the records of a kind in the source and the target """
 
-    :param names: record names
-    :type names: :obj:`list` <:obj:`str`>
-    :param label: record label
-    :type label: :obj:`str`
-    :param spaces: also trailing spaces
-    :type spaces: :obj:`bool`
-    :returns: names to copy
-    :rtype: :obj:`list` <:obj:`str`>
-    """
-    clash = set()
-    for grp in collisions(names, spaces):
-        print("WARNING: %ss %s not copied: the same names for the target, "
-              "differing only in the letter case%s"
-              % (label, ", ".join(grp),
-                 " or trailing spaces" if spaces else ""))
-        FAILED.extend("%s %s" % (label, nm) for nm in grp)
-        clash.update(grp)
-    return [nm for nm in names if nm not in clash]
+    def __init__(self, label, names, src, dst, fetchname, storename,
+                 availablename):
+        """ constructor
+
+        :param label: record label
+        :type label: :obj:`str`
+        :param names: names of the source records to copy
+        :type names: :obj:`list` <:obj:`str`>
+        :param src: source database
+        :type src: :class:`MYSQLDataBase` or :class:`FileDataBase`
+        :param dst: target database
+        :type dst: :class:`MYSQLDataBase` or :class:`FileDataBase`
+        :param fetchname: name of the fetch method of a list of names
+        :type fetchname: :obj:`str`
+        :param storename: name of the store method
+        :type storename: :obj:`str`
+        :param availablename: name of the method of the available names
+        :type availablename: :obj:`str`
+        """
+        self.label = label
+        self.names = names
+        self.src = src
+        self.dst = dst
+        self.fetchname = fetchname
+        self.storename = storename
+        self.availablename = availablename
+        #: (:obj:`list` <:obj:`str`>) names to check after the copy
+        self.check = []
+        #: (:obj:`dict` <:obj:`str`, :obj:`str`>) expected target records
+        self.expected = {}
+
+    def groups(self, key):
+        """ the groups of names, also of the target, which the target may
+        not distinguish
+
+        :param key: comparison key of the target
+        :type key: :obj:`function`
+        :returns: groups of colliding names
+        :rtype: :obj:`list` < :obj:`list` <:obj:`str`> >
+        """
+        names = self.names + getattr(self.dst, self.availablename)()
+        return collisions(names, key)
+
+    def skip(self, key):
+        """ skips the colliding names, i.e. ones of a target which does not
+        distinguish them, without overwriting each other or the ones of the
+        target
+
+        :param key: comparison key of the target
+        :type key: :obj:`function`
+        """
+        clash = set()
+        for grp in self.groups(key):
+            mine = [nm for nm in grp if nm in self.names]
+            others = [nm for nm in grp if nm not in mine]
+            print("WARNING: %s %s not copied: the same file on the "
+                  "case-insensitive filesystem of the target%s"
+                  % (self.label, ", ".join(mine),
+                     " as %s" % ", ".join(others) if others else ""))
+            FAILED.extend("%s %s" % (self.label, nm) for nm in mine)
+            clash.update(mine)
+        self.names = [nm for nm in self.names if nm not in clash]
+
+    def watch(self, key):
+        """ remembers the names, which a target with a case-insensitive
+        collation does not distinguish, to be checked after the copy, e.g.
+        not for the BINARY names of the tables of nxsconfigserver-db
+
+        :param key: comparison key of the target
+        :type key: :obj:`function`
+        """
+        for grp in self.groups(key):
+            self.check.extend(grp)
+            others = [nm for nm in grp if nm not in self.names]
+            self.expected.update(self.target(others))
+
+    def target(self, names):
+        """ the records of the target
+
+        :param names: record names
+        :type names: :obj:`list` <:obj:`str`>
+        :returns: records
+        :rtype: :obj:`dict` <:obj:`str`, :obj:`str`>
+        """
+        records = {}
+        for nm in names:
+            try:
+                records[nm] = getattr(self.dst, self.fetchname)([nm])[0]
+            except Exception:
+                pass
+        return records
+
+    def copy(self, stored=None):
+        """ copies the records
+
+        :param stored: function called for the stored ones
+        :type stored: :obj:`function`
+        """
+        for nm, rec in fetch(getattr(self.src, self.fetchname),
+                             self.names, self.label):
+            if nm in self.check:
+                self.expected[nm] = rec
+            if store(getattr(self.dst, self.storename), self.label,
+                     nm, rec) and stored:
+                stored(nm)
+
+    def verify(self):
+        """ reports the records overwritten by ones of names which the
+        target does not distinguish
+        """
+        found = self.target(self.check)
+        for nm in self.check:
+            if nm in self.expected and \
+                    (found.get(nm) or "").strip() != \
+                    self.expected[nm].strip():
+                print("WARNING: %s %s overwritten in the target: names "
+                      "differing only in the letter case or trailing spaces "
+                      "are the same in its collation" % (self.label, nm))
+                FAILED.append("%s %s" % (self.label, nm))
 
 
 def copy(src, dst, internal=False):
@@ -236,23 +359,39 @@ def copy(src, dst, internal=False):
             print("  datasource %s" % nm)
         for nm in selnames:
             print("  selection  %s" % nm)
+        for label, nms in (("components", names), ("datasources", dsnames),
+                           ("selections", selnames)):
+            for grp in collisions(nms, mysqlKey):
+                print("WARNING: %s %s: the same names for a MySQL database "
+                      "with a case-insensitive collation or, differing in "
+                      "the letter case, for a directory on a "
+                      "case-insensitive filesystem" % (label, ", ".join(grp)))
         return 0
-    if caseInsensitive(dst):
-        spaces = isinstance(dst, MYSQLDataBase)
-        names = without(names, "component", spaces)
-        dsnames = without(dsnames, "datasource", spaces)
-        selnames = without(selnames, "selection", spaces)
-    for nm, xml in fetch(src.dataSources, dsnames, "datasource"):
-        store(dst.storeDataSource, "datasource", nm, xml)
-    for nm, xml in fetch(src.components, names, "component"):
-        if store(dst.storeComponent, "component", nm, xml):
-            store(dst.setMandatory if nm in mandatory else dst.unsetMandatory,
-                  "mandatory flag of", nm)
-    for nm, sel in fetch(src.selections, selnames, "selection"):
-        store(dst.storeSelection, "selection", nm, sel)
+    kinds = [
+        Kind("datasource", dsnames, src, dst, "dataSources",
+             "storeDataSource", "availableDataSources"),
+        Kind("component", names, src, dst, "components",
+             "storeComponent", "availableComponents"),
+        Kind("selection", selnames, src, dst, "selections",
+             "storeSelection", "availableSelections"),
+    ]
+    for kind in kinds:
+        if isinstance(dst, MYSQLDataBase):
+            kind.watch(mysqlKey)
+        elif caseInsensitiveDirectory(dst):
+            kind.skip(fileKey)
+
+    def flag(nm):
+        store(dst.setMandatory if nm in mandatory else dst.unsetMandatory,
+              "mandatory flag of", nm)
+
+    for kind in kinds:
+        kind.copy(flag if kind.label == "component" else None)
+    for kind in kinds:
+        kind.verify()
     revision = version(dst)
     if FAILED:
-        print("ERROR: not copied: %s; target revision: %s"
+        print("ERROR: not copied or overwritten: %s; target revision: %s"
               % (", ".join(FAILED), revision))
         return 1
     print("copied, target revision: %s" % revision)

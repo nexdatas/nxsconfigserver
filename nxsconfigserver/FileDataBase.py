@@ -124,6 +124,21 @@ class FileDataBase(object):
         """
         return bool(name) and str(name).startswith(INTERNAL_PREFIXES)
 
+    @classmethod
+    def isSelected(cls, args):
+        """ if the connect arguments select a configuration directory, i.e.
+        with a directory or only with an empty one, which is an error of
+        connect, but not with MySQL arguments and an empty directory
+
+        :param args: connect arguments, i.e. JSONSettings
+        :type args: :obj:`dict` <:obj:`str`, any>
+        :returns: if FileDataBase is selected
+        :rtype: :obj:`bool`
+        """
+        if not isinstance(args, dict) or "directory" not in args:
+            return False
+        return bool(args["directory"]) or len(args) == 1
+
     @property
     def directory(self):
         """ the configuration directory or None if not connected
@@ -623,13 +638,13 @@ class FileDataBase(object):
             # checked before any change
             mandatory = self.__mandatory()
             rev = None if self.isInternal(name) else self.__revision()
-            # nothing changed for a missing one
-            if self.__remove(self.__file("components", name)):
-                if name in mandatory:
-                    self.__setMandatory(
-                        [nm for nm in mandatory if nm != name])
-                if rev is not None:
-                    self.__incRevision(rev)
+            removed = self.__remove(self.__file("components", name))
+            # also a stale name of a component removed outside the server
+            if name in mandatory:
+                self.__setMandatory([nm for nm in mandatory if nm != name])
+            # the records not changed for a missing one
+            if removed and rev is not None:
+                self.__incRevision(rev)
         if self._streams:
             self._streams.info("FileDataBase::deleteComponent() "
                                "- delete component %s" % name)

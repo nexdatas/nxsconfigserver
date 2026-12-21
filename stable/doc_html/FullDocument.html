@@ -28,6 +28,7 @@
 				<li> <a href="FullDocument.html#cmdStoreSelection"> StoreSelection </a>
 				<li> <a href="FullDocument.html#cmdStoreComponent"> StoreComponent </a>
 				<li> <a href="FullDocument.html#cmdStoreDataSource"> StoreDataSource </a>
+				<li> <a href="FullDocument.html#cmdCreateConfiguration"> CreateConfiguration </a>
 				<li> <a href="FullDocument.html#cmdCreateCache"> CreateCache </a>
 				<li> <a href="FullDocument.html#cmdDeleteComponent"> DeleteComponent </a>
 				<li> <a href="FullDocument.html#cmdDeleteSelection"> DeleteSelection </a>
@@ -263,6 +264,13 @@
 		<td> DEV_VOID </td>
 		<td> OPERATOR </td>
 		<td> Stores the DataSource from XMLString </td>
+	</tr>
+	<tr>
+		<td> <a href="CmdCreateConfiguration.html"> CreateConfiguration </a> </td>
+		<td> DEVVAR_STRINGARRAY </td>
+		<td> DEV_VOID </td>
+		<td> OPERATOR </td>
+		<td> Creates the NDTS configuration script from the given components. The result is strored in XMLString </td>
 	</tr>
 	<tr>
 		<td> <a href="CmdCreateCache.html"> CreateCache </a> </td>
@@ -1023,6 +1031,55 @@
 		<td> Input Argument </td>
 		<td> Tango::DEV_STRING </td>
 		<td> datasource name </td>
+	</tr>
+	<tr>
+		<td> Output Argument </td>
+		<td> Tango::DEV_VOID </td>
+		<td>  </td>
+	</tr>
+	<tr>
+		<td> DisplayLevel </td>
+		<td> OPERATOR </td>
+		<td> .. </td>
+	</tr>
+	<tr>
+		<td> Inherited </td>
+		<td> false </td>
+		<td> .. </td>
+	</tr>
+	<tr>
+		<td> Abstract </td>
+		<td> false </td>
+		<td> .. </td>
+	</tr>
+	<tr>
+		<td> Polling Period </td>
+		<td> Not polled </td>
+		<td> .. </td>
+	</tr>
+<Tr BGCOLOR="#CCCCFF"><Td><Hr></Td><Td><Hr></Td><Td><Hr></Td></Tr>
+	<tr>
+		<td> Command NOT allowed for </td>
+		<td> <font size="-1">  <li> ON </li>  <li> RUNNING </li> </font> </td>
+		<td> .. </td>
+	</tr>
+</table>
+<br><br><hr>
+<a name="cmdCreateConfiguration"> </a>
+<br><br><br>
+<font size="+1"><u><b> Command CreateConfiguration : </b></u></font>
+<ul>
+	Creates the NDTS configuration script from the given components. The result is strored in XMLString
+</ul>
+<br><br><br>
+<Table Border=2 Cellpadding=3 CELLSPACING=0>
+	<tr bgcolor="#CCCCFF" class="TableHeadingColor">
+	<td colspan=0> <font size=+1> <center><b> CreateConfiguration Definition </b></font></center></td>
+	</tr>
+	<tr>
+		<td> Input Argument </td>
+		<td> Tango::DEVVAR_STRINGARRAY </td>
+		<td> list of component names </td>
 	</tr>
 	<tr>
 		<td> Output Argument </td>

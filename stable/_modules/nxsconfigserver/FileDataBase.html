@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>nxsconfigserver.FileDataBase &#8212; nxsconfigserver 2.29.0 documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=fa44fd50" />
+    <link rel="stylesheet" type="text/css" href="../../_static/bootstrap-sphinx.css?v=4468db6d" />
+    <script src="../../_static/documentation_options.js?v=19455a0b"></script>
+    <script src="../../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+<meta charset='utf-8'>
+<meta http-equiv='X-UA-Compatible' content='IE=edge,chrome=1'>
+<meta name='viewport' content='width=device-width, initial-scale=1.0, maximum-scale=1'>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script type="text/javascript" src="../../_static/js/jquery-1.12.4.min.js"></script>
+<script type="text/javascript" src="../../_static/js/jquery-fix.js"></script>
+<script type="text/javascript" src="../../_static/bootstrap-3.4.1/js/bootstrap.min.js"></script>
+<script type="text/javascript" src="../../_static/bootstrap-sphinx.js"></script>
+
+  </head><body>
+
+  <div id="navbar" class="navbar navbar-default navbar-fixed-top">
+    <div class="container">
+      <div class="navbar-header">
+        <!-- .btn-navbar is used as the toggle for collapsed navbar content -->
+        <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".nav-collapse">
+          <span class="icon-bar"></span>
+          <span class="icon-bar"></span>
+          <span class="icon-bar"></span>
+        </button>
+        <a class="navbar-brand" href="../../index.html">
+          nxsconfigserver</a>
+        <span class="navbar-text navbar-version pull-left"><b>2.29</b></span>
+      </div>
+
+        <div class="collapse navbar-collapse nav-collapse">
+          <ul class="nav navbar-nav">
+            
+            
+              <li class="dropdown globaltoc-container">
+  <a role="button"
+     id="dLabelGlobalToc"
+     data-toggle="dropdown"
+     data-target="#"
+     href="../../index.html">Site <b class="caret"></b></a>
+  <ul class="dropdown-menu globaltoc"
+      role="menu"
+      aria-labelledby="dLabelGlobalToc"><ul>
+<li class="toctree-l1"><a class="reference internal" href="../../nxsconfigserver.html">nxsconfigserver package</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../nxsconfigserver.html#submodules">Submodules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../nxsconfigserver.html#module-nxsconfigserver.ComponentParser">nxsconfigserver.ComponentParser module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../nxsconfigserver.html#module-nxsconfigserver.Errors">nxsconfigserver.Errors module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../nxsconfigserver.html#module-nxsconfigserver.FileDataBase">nxsconfigserver.FileDataBase module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../nxsconfigserver.html#module-nxsconfigserver.MYSQLDataBase">nxsconfigserver.MYSQLDataBase module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../nxsconfigserver.html#module-nxsconfigserver.Merger">nxsconfigserver.Merger module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../nxsconfigserver.html#module-nxsconfigserver.NXSConfigServer">nxsconfigserver.NXSConfigServer module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../nxsconfigserver.html#module-nxsconfigserver.StreamSet">nxsconfigserver.StreamSet module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../nxsconfigserver.html#module-nxsconfigserver.XMLConfigurator">nxsconfigserver.XMLConfigurator module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../nxsconfigserver.html#module-nxsconfigserver">Module contents</a></li>
+</ul>
+</li>
+</ul>
+</ul>
+</li>
+              
+                <li class="dropdown">
+  <a role="button"
+     id="dLabelLocalToc"
+     data-toggle="dropdown"
+     data-target="#"
+     href="#">Page <b class="caret"></b></a>
+  <ul class="dropdown-menu localtoc"
+      role="menu"
+      aria-labelledby="dLabelLocalToc"></ul>
+</li>
+              
+            
+            
+              
+                
+              
+            
+            
+            
+            
+          </ul>
+
+          
+            
+<form class="navbar-form navbar-right" action="../../search.html" method="get">
+ <div class="form-group">
+  <input type="text" name="q" class="form-control" placeholder="Search" />
+ </div>
+  <input type="hidden" name="check_keywords" value="yes" />
+  <input type="hidden" name="area" value="default" />
+</form>
+          
+        </div>
+    </div>
+  </div>
+
+<div class="container">
+  <div class="row">
+      <div class="col-md-3">
+        <div id="sidebar" class="bs-sidenav" role="complementary"><p>
+  <h3 class='versions'>Versions</h3>
+  <p>
+    <ul>
+      <li><a class="reference external" href="../../index/../../latest/index.html">v:latest</a></li>
+      <li><a class="reference external" href="../../index/../../stable/index.html">v:stable</a></li>
+      
+      <li><a class="reference external" href="../../index/../../v2.29.0/index.html">v2.29.0</a></li>
+      <li><a class="reference external" href="../../index/../../v2.28.0/index.html">v2.28.0</a></li>
+      <li><a class="reference external" href="../../index/../../v2.27.1/index.html">v2.27.1</a></li>
+      <li><a class="reference external" href="../../index/../../v2.26.0/index.html">v2.26.0</a></li>
+      <li><a class="reference external" href="../../index/../../v2.25.0/index.html">v2.25.0</a></li>
+      
+    </ul>
+  </p>
+</p>
+        </div>
+      </div>
+    <div class="body col-md-9 content" role="main">
+      
+  <h1>Source code for nxsconfigserver.FileDataBase</h1><div class="highlight"><pre>
+<span></span><span class="ch">#!/usr/bin/env python</span>
+<span class="c1">#   This file is part of nexdatas - Tango Server for NeXus data writer</span>
+<span class="c1">#</span>
+<span class="c1">#    Copyright (C) 2012-2026 DESY, Jan Kotanski &lt;jkotan@mail.desy.de&gt;</span>
+<span class="c1">#</span>
+<span class="c1">#    nexdatas is free software: you can redistribute it and/or modify</span>
+<span class="c1">#    it under the terms of the GNU General Public License as published by</span>
+<span class="c1">#    the Free Software Foundation, either version 3 of the License, or</span>
+<span class="c1">#    (at your option) any later version.</span>
+<span class="c1">#</span>
+<span class="c1">#    nexdatas is distributed in the hope that it will be useful,</span>
+<span class="c1">#    but WITHOUT ANY WARRANTY; without even the implied warranty of</span>
+<span class="c1">#    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the</span>
+<span class="c1">#    GNU General Public License for more details.</span>
+<span class="c1">#</span>
+<span class="c1">#    You should have received a copy of the GNU General Public License</span>
+<span class="c1">#    along with nexdatas.  If not, see &lt;http://www.gnu.org/licenses/&gt;.</span>
+<span class="c1">#</span>
+
+<span class="sd">&quot;&quot;&quot; Provides the access to a configuration directory with NDTS</span>
+<span class="sd">configuration files, i.e. the filesystem mode without MySQL</span>
+
+<span class="sd">The directory has the layout::</span>
+
+<span class="sd">    &lt;directory&gt;/components/&lt;name&gt;.xml</span>
+<span class="sd">    &lt;directory&gt;/datasources/&lt;name&gt;.ds.xml</span>
+<span class="sd">    &lt;directory&gt;/selections/&lt;name&gt;.json</span>
+<span class="sd">    &lt;directory&gt;/mandatory.json      # list of the mandatory components</span>
+<span class="sd">    &lt;directory&gt;/revision            # configuration revision, e.g. 0</span>
+
+<span class="sd">The names are percent-encoded in the file names apart from letters, digits</span>
+<span class="sd">and ``_-.~``, e.g. ``a/b`` as ``a%2Fb``, and a leading ``.`` as ``%2E``.</span>
+<span class="sd">The files are written atomically, i.e. into a temporary file renamed to</span>
+<span class="sd">the file, and the changes are serialized by a lock of</span>
+<span class="sd">``&lt;directory&gt;/.lock``, so that a server and tools can use the directory</span>
+<span class="sd">at the same time. The directory has to be on a local, case-sensitive</span>
+<span class="sd">filesystem: the locks of network filesystems are not reliable, and names</span>
+<span class="sd">differing only in the letter case would use the same file.</span>
+
+<span class="sd">Files changed outside the server, e.g. by git or copied files of</span>
+<span class="sd">nxscreate, do not change the revision, so that the clients which cache by</span>
+<span class="sd">the configuration version do not see them: increase the number in</span>
+<span class="sd">``&lt;directory&gt;/revision`` then as well. The names of such files have to be</span>
+<span class="sd">encoded as above, e.g. ``my%20comp.xml``; other ones are skipped.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="kn">import</span> <span class="nn">errno</span>
+<span class="kn">import</span> <span class="nn">json</span>
+<span class="kn">import</span> <span class="nn">os</span>
+<span class="kn">import</span> <span class="nn">tempfile</span>
+<span class="kn">from</span> <span class="nn">contextlib</span> <span class="kn">import</span> <span class="n">contextmanager</span>
+<span class="kn">from</span> <span class="nn">urllib.parse</span> <span class="kn">import</span> <span class="n">quote</span><span class="p">,</span> <span class="n">unquote</span>
+
+<span class="k">try</span><span class="p">:</span>
+    <span class="kn">import</span> <span class="nn">fcntl</span>
+<span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>  <span class="c1"># pragma: no cover</span>
+    <span class="n">fcntl</span> <span class="o">=</span> <span class="kc">None</span>
+
+<span class="kn">from</span> <span class="nn">.Errors</span> <span class="kn">import</span> <span class="n">NonregisteredDBRecordError</span>
+<span class="kn">from</span> <span class="nn">.MYSQLDataBase</span> <span class="kn">import</span> <span class="n">INTERNAL_PREFIXES</span>
+
+
+<span class="k">def</span> <span class="nf">_umask</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot; the umask of the process, from /proc/self/status on Linux, i.e.</span>
+<span class="sd">    without changing it, otherwise 022</span>
+
+<span class="sd">    :returns: umask</span>
+<span class="sd">    :rtype: :obj:`int`</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">&quot;/proc/self/status&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">fl</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">fl</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">line</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">&quot;Umask:&quot;</span><span class="p">):</span>
+                    <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">()[</span><span class="mi">1</span><span class="p">],</span> <span class="mi">8</span><span class="p">)</span>
+    <span class="k">except</span> <span class="p">(</span><span class="ne">OSError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">):</span>
+        <span class="k">pass</span>
+    <span class="k">return</span> <span class="mo">0o22</span>
+
+
+<span class="c1">#: (:obj:`int`) maximal length of the encoded names in the file names</span>
+<span class="n">MAXNAME</span> <span class="o">=</span> <span class="mi">200</span>
+
+<span class="c1">#: (:obj:`dict` &lt;:obj:`str`, (:obj:`str`, :obj:`str`)&gt;) \</span>
+<span class="c1">#:    record kinds: subdirectory and file suffix</span>
+<span class="n">KINDS</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">&quot;components&quot;</span><span class="p">:</span> <span class="p">(</span><span class="s2">&quot;components&quot;</span><span class="p">,</span> <span class="s2">&quot;.xml&quot;</span><span class="p">),</span>
+    <span class="s2">&quot;datasources&quot;</span><span class="p">:</span> <span class="p">(</span><span class="s2">&quot;datasources&quot;</span><span class="p">,</span> <span class="s2">&quot;.ds.xml&quot;</span><span class="p">),</span>
+    <span class="s2">&quot;selections&quot;</span><span class="p">:</span> <span class="p">(</span><span class="s2">&quot;selections&quot;</span><span class="p">,</span> <span class="s2">&quot;.json&quot;</span><span class="p">),</span>
+<span class="p">}</span>
+
+
+<div class="viewcode-block" id="FileDataBase">
+<a class="viewcode-back" href="../../nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase">[docs]</a>
+<span class="k">class</span> <span class="nc">FileDataBase</span><span class="p">(</span><span class="nb">object</span><span class="p">):</span>
+
+<span class="w">    </span><span class="sd">&quot;&quot;&quot; configuration directory with the interface of MYSQLDataBase</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">streams</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; constructor</span>
+
+<span class="sd">        :brief: It creates the FileDataBase instance</span>
+<span class="sd">        :param streams: tango-like steamset class</span>
+<span class="sd">        :type streams: :class:`StreamSet` or :class:`tango.LatestDeviceImpl`</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="c1">#: (:obj:`str`) configuration directory</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__dir</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="c1">#: (:obj:`set` &lt;:obj:`str`&gt;) skipped files, reported once</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__warned</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+        <span class="c1">#: (:class:`StreamSet` or :class:`tango.LatestDeviceImpl`) stream set</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_streams</span> <span class="o">=</span> <span class="n">streams</span>
+
+<div class="viewcode-block" id="FileDataBase.isInternal">
+<a class="viewcode-back" href="../../nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.isInternal">[docs]</a>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span> <span class="nf">isInternal</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; checks if the component is an internal component</span>
+
+<span class="sd">        Internal components are ``__dynamic_component__`` (with optional</span>
+<span class="sd">        ``x`` suffixes) stored for every scan and ``__configuration_*``</span>
+<span class="sd">        caches of writer configurations. Storing or deleting them</span>
+<span class="sd">        does not change the configuration revision.</span>
+
+<span class="sd">        :param name: component name</span>
+<span class="sd">        :type name: :obj:`str`</span>
+<span class="sd">        :returns: if the component is internal</span>
+<span class="sd">        :rtype: :obj:`bool`</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">str</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">INTERNAL_PREFIXES</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="FileDataBase.isSelected">
+<a class="viewcode-back" href="../../nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.isSelected">[docs]</a>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span> <span class="nf">isSelected</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">args</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; if the connect arguments select a configuration directory, i.e.</span>
+<span class="sd">        with a directory or only with an empty one, which is an error of</span>
+<span class="sd">        connect, but not with MySQL arguments and an empty directory</span>
+
+<span class="sd">        :param args: connect arguments, i.e. JSONSettings</span>
+<span class="sd">        :type args: :obj:`dict` &lt;:obj:`str`, any&gt;</span>
+<span class="sd">        :returns: if FileDataBase is selected</span>
+<span class="sd">        :rtype: :obj:`bool`</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">&quot;directory&quot;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">args</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>
+        <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="n">args</span><span class="p">[</span><span class="s2">&quot;directory&quot;</span><span class="p">])</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">args</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span></div>
+
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">directory</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; the configuration directory or None if not connected</span>
+
+<span class="sd">        :returns: configuration directory</span>
+<span class="sd">        :rtype: :obj:`str`</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dir</span>
+
+<div class="viewcode-block" id="FileDataBase.connect">
+<a class="viewcode-back" href="../../nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.connect">[docs]</a>
+    <span class="k">def</span> <span class="nf">connect</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">args</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; opens the configuration directory, which is created with its</span>
+<span class="sd">        subdirectories and the revision 0 if they do not exist</span>
+
+<span class="sd">        :param args: arguments with the ``directory``</span>
+<span class="sd">        :type args: :obj:`dict` &lt;:obj:`str`, any&gt;</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_streams</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_streams</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
+                <span class="s2">&quot;FileDataBase::connect() - connect: </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">args</span><span class="p">)</span>
+        <span class="n">directory</span> <span class="o">=</span> <span class="n">args</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;directory&quot;</span><span class="p">)</span> <span class="k">if</span> <span class="n">args</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">directory</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;FileDataBase: no directory in </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">args</span><span class="p">)</span>
+        <span class="n">directory</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">expanduser</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">directory</span><span class="p">)))</span>
+        <span class="k">for</span> <span class="n">sub</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">KINDS</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+            <span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">directory</span><span class="p">,</span> <span class="n">sub</span><span class="p">),</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">directory</span><span class="p">,</span> <span class="s2">&quot;revision&quot;</span><span class="p">)):</span>
+            <span class="n">olddir</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dir</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">__dir</span> <span class="o">=</span> <span class="n">directory</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">__lock</span><span class="p">():</span>
+                    <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__path</span><span class="p">(</span><span class="s2">&quot;revision&quot;</span><span class="p">)):</span>
+                        <span class="bp">self</span><span class="o">.</span><span class="n">__write</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__path</span><span class="p">(</span><span class="s2">&quot;revision&quot;</span><span class="p">),</span> <span class="s2">&quot;0&quot;</span><span class="p">)</span>
+            <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">__dir</span> <span class="o">=</span> <span class="n">olddir</span>
+                <span class="k">raise</span>
+        <span class="c1"># also a read-only directory, e.g. of another user</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__dir</span> <span class="o">=</span> <span class="n">directory</span></div>
+
+
+<div class="viewcode-block" id="FileDataBase.close">
+<a class="viewcode-back" href="../../nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.close">[docs]</a>
+    <span class="k">def</span> <span class="nf">close</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; closes the configuration directory, which is used again by the</span>
+<span class="sd">        next requests as the database connection of MYSQLDataBase</span>
+<span class="sd">        &quot;&quot;&quot;</span></div>
+
+
+    <span class="k">def</span> <span class="nf">__connected</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; raises an error for changes without a connected directory,</span>
+<span class="sd">        e.g. after a failed connect</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dir</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">NonregisteredDBRecordError</span><span class="p">(</span>
+                <span class="s2">&quot;FileDataBase: no configuration directory connected&quot;</span><span class="p">)</span>
+
+    <span class="k">def</span> <span class="nf">__path</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">parts</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; the path in the configuration directory</span>
+
+<span class="sd">        :param parts: path parts</span>
+<span class="sd">        :type parts: :obj:`list` &lt;:obj:`str`&gt;</span>
+<span class="sd">        :returns: path</span>
+<span class="sd">        :rtype: :obj:`str`</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__dir</span><span class="p">,</span> <span class="o">*</span><span class="n">parts</span><span class="p">)</span>
+
+<div class="viewcode-block" id="FileDataBase.encode">
+<a class="viewcode-back" href="../../nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.encode">[docs]</a>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span> <span class="nf">encode</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; the file name part of a record name</span>
+
+<span class="sd">        :param name: record name</span>
+<span class="sd">        :type name: :obj:`str`</span>
+<span class="sd">        :returns: file name part</span>
+<span class="sd">        :rtype: :obj:`str`</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">name</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">name</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">NonregisteredDBRecordError</span><span class="p">(</span><span class="s2">&quot;Empty name&quot;</span><span class="p">)</span>
+        <span class="n">encoded</span> <span class="o">=</span> <span class="n">quote</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">safe</span><span class="o">=</span><span class="s2">&quot;&quot;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">encoded</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">&quot;.&quot;</span><span class="p">):</span>
+            <span class="n">encoded</span> <span class="o">=</span> <span class="s2">&quot;</span><span class="si">%2E</span><span class="s2">&quot;</span> <span class="o">+</span> <span class="n">encoded</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">encoded</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">MAXNAME</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">NonregisteredDBRecordError</span><span class="p">(</span>
+                <span class="s2">&quot;Name too long for a file name: </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">name</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">encoded</span></div>
+
+
+<div class="viewcode-block" id="FileDataBase.decode">
+<a class="viewcode-back" href="../../nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.decode">[docs]</a>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span> <span class="nf">decode</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">fname</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; the record name of a file name part</span>
+
+<span class="sd">        :param fname: file name part</span>
+<span class="sd">        :type fname: :obj:`str`</span>
+<span class="sd">        :returns: record name</span>
+<span class="sd">        :rtype: :obj:`str`</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="n">unquote</span><span class="p">(</span><span class="n">fname</span><span class="p">)</span></div>
+
+
+    <span class="k">def</span> <span class="nf">__file</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">kind</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; the file of the record</span>
+
+<span class="sd">        :param kind: record kind, i.e. components, datasources or selections</span>
+<span class="sd">        :type kind: :obj:`str`</span>
+<span class="sd">        :param name: record name</span>
+<span class="sd">        :type name: :obj:`str`</span>
+<span class="sd">        :returns: file path</span>
+<span class="sd">        :rtype: :obj:`str`</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">sub</span><span class="p">,</span> <span class="n">suffix</span> <span class="o">=</span> <span class="n">KINDS</span><span class="p">[</span><span class="n">kind</span><span class="p">]</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__path</span><span class="p">(</span><span class="n">sub</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="o">+</span> <span class="n">suffix</span><span class="p">)</span>
+
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span> <span class="nf">__read</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">path</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; the content of the file or None if it does not exist</span>
+
+<span class="sd">        :param path: file path</span>
+<span class="sd">        :type path: :obj:`str`</span>
+<span class="sd">        :returns: file content</span>
+<span class="sd">        :rtype: :obj:`str`</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">&quot;utf-8&quot;</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">&quot;&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">fl</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">fl</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+        <span class="k">except</span> <span class="p">(</span><span class="ne">FileNotFoundError</span><span class="p">,</span> <span class="ne">NotADirectoryError</span><span class="p">,</span> <span class="ne">IsADirectoryError</span><span class="p">):</span>
+            <span class="k">return</span> <span class="kc">None</span>
+
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span> <span class="nf">__write</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">text</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; writes the file atomically: a temporary file renamed to it</span>
+
+<span class="sd">        :param path: file path</span>
+<span class="sd">        :type path: :obj:`str`</span>
+<span class="sd">        :param text: file content</span>
+<span class="sd">        :type text: :obj:`str`</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">dirname</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+        <span class="n">fd</span><span class="p">,</span> <span class="n">tmp</span> <span class="o">=</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">mkstemp</span><span class="p">(</span><span class="nb">dir</span><span class="o">=</span><span class="n">dirname</span><span class="p">,</span> <span class="n">prefix</span><span class="o">=</span><span class="s2">&quot;.tmp.&quot;</span><span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">with</span> <span class="n">os</span><span class="o">.</span><span class="n">fdopen</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span> <span class="s2">&quot;w&quot;</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">&quot;utf-8&quot;</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">&quot;&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">fl</span><span class="p">:</span>
+                <span class="n">fl</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+                <span class="n">fl</span><span class="o">.</span><span class="n">flush</span><span class="p">()</span>
+                <span class="n">os</span><span class="o">.</span><span class="n">fsync</span><span class="p">(</span><span class="n">fl</span><span class="o">.</span><span class="n">fileno</span><span class="p">())</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="c1"># e.g. group-writable files of a shared directory</span>
+                <span class="n">os</span><span class="o">.</span><span class="n">chmod</span><span class="p">(</span><span class="n">tmp</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">stat</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">st_mode</span> <span class="o">&amp;</span> <span class="mo">0o7777</span><span class="p">)</span>
+            <span class="k">except</span> <span class="ne">FileNotFoundError</span><span class="p">:</span>
+                <span class="n">os</span><span class="o">.</span><span class="n">chmod</span><span class="p">(</span><span class="n">tmp</span><span class="p">,</span> <span class="mo">0o666</span> <span class="o">&amp;</span> <span class="o">~</span><span class="n">_umask</span><span class="p">())</span>
+            <span class="n">os</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">tmp</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">os</span><span class="o">.</span><span class="n">unlink</span><span class="p">(</span><span class="n">tmp</span><span class="p">)</span>
+            <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
+                <span class="k">pass</span>
+            <span class="k">raise</span>
+
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span> <span class="nf">__remove</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">path</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; removes the file</span>
+
+<span class="sd">        :param path: file path</span>
+<span class="sd">        :type path: :obj:`str`</span>
+<span class="sd">        :returns: if the file existed</span>
+<span class="sd">        :rtype: :obj:`bool`</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">os</span><span class="o">.</span><span class="n">unlink</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+            <span class="k">return</span> <span class="kc">True</span>
+        <span class="k">except</span> <span class="ne">OSError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">e</span><span class="o">.</span><span class="n">errno</span> <span class="o">==</span> <span class="n">errno</span><span class="o">.</span><span class="n">ENOENT</span><span class="p">:</span>
+                <span class="k">return</span> <span class="kc">False</span>
+            <span class="k">raise</span>
+
+    <span class="nd">@contextmanager</span>
+    <span class="k">def</span> <span class="nf">__lock</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; the lock of the changes of the directory</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="n">fcntl</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>  <span class="c1"># pragma: no cover</span>
+            <span class="k">yield</span>
+            <span class="k">return</span>
+        <span class="n">path</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__path</span><span class="p">(</span><span class="s2">&quot;.lock&quot;</span><span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="c1"># flock works also on a read-only descriptor, e.g. of a file</span>
+            <span class="c1"># of another user</span>
+            <span class="n">fd</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">O_RDONLY</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">O_CREAT</span><span class="p">,</span> <span class="mo">0o666</span> <span class="o">&amp;</span> <span class="o">~</span><span class="n">_umask</span><span class="p">())</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="c1"># readable by the users of the revision file, e.g. of a</span>
+                <span class="c1"># group, also with umask 077 of the server</span>
+                <span class="n">mode</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">stat</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__path</span><span class="p">(</span><span class="s2">&quot;revision&quot;</span><span class="p">))</span><span class="o">.</span><span class="n">st_mode</span> <span class="o">&amp;</span> <span class="mo">0o444</span>
+                <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">fstat</span><span class="p">(</span><span class="n">fd</span><span class="p">)</span><span class="o">.</span><span class="n">st_mode</span> <span class="o">&amp;</span> <span class="mo">0o444</span> <span class="o">!=</span> <span class="n">mode</span><span class="p">:</span>
+                    <span class="n">os</span><span class="o">.</span><span class="n">fchmod</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span> <span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">fstat</span><span class="p">(</span><span class="n">fd</span><span class="p">)</span><span class="o">.</span><span class="n">st_mode</span> <span class="o">&amp;</span> <span class="mo">0o7777</span><span class="p">)</span> <span class="o">|</span> <span class="n">mode</span><span class="p">)</span>
+            <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
+                <span class="k">pass</span>
+        <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
+            <span class="n">fd</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">O_RDONLY</span><span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">fcntl</span><span class="o">.</span><span class="n">flock</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span> <span class="n">fcntl</span><span class="o">.</span><span class="n">LOCK_EX</span><span class="p">)</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="k">yield</span>
+            <span class="k">finally</span><span class="p">:</span>
+                <span class="n">fcntl</span><span class="o">.</span><span class="n">flock</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span> <span class="n">fcntl</span><span class="o">.</span><span class="n">LOCK_UN</span><span class="p">)</span>
+        <span class="k">finally</span><span class="p">:</span>
+            <span class="n">os</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">fd</span><span class="p">)</span>
+
+    <span class="k">def</span> <span class="nf">__revision</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; the revision number, checked before any change, within the lock</span>
+
+<span class="sd">        :returns: revision number</span>
+<span class="sd">        :rtype: :obj:`int`</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">rev</span> <span class="o">=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__read</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__path</span><span class="p">(</span><span class="s2">&quot;revision&quot;</span><span class="p">))</span> <span class="ow">or</span> <span class="s2">&quot;0&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">rev</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">NonregisteredDBRecordError</span><span class="p">(</span>
+                <span class="s2">&quot;Wrong revision </span><span class="si">%r</span><span class="s2"> in </span><span class="si">%s</span><span class="s2">, nothing changed&quot;</span>
+                <span class="o">%</span> <span class="p">(</span><span class="n">rev</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">__path</span><span class="p">(</span><span class="s2">&quot;revision&quot;</span><span class="p">)))</span>
+
+    <span class="k">def</span> <span class="nf">__incRevision</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rev</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; increases revision number, within the lock</span>
+
+<span class="sd">        :param rev: the revision number read by __revision before the change</span>
+<span class="sd">        :type rev: :obj:`int`</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__write</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__path</span><span class="p">(</span><span class="s2">&quot;revision&quot;</span><span class="p">),</span> <span class="nb">str</span><span class="p">(</span><span class="n">rev</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
+
+<div class="viewcode-block" id="FileDataBase.version">
+<a class="viewcode-back" href="../../nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.version">[docs]</a>
+    <span class="k">def</span> <span class="nf">version</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; provides DB configuration version</span>
+
+<span class="sd">        :returns: DB configuration version</span>
+<span class="sd">        :rtype: :obj:`str`</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dir</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="n">rev</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__read</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__path</span><span class="p">(</span><span class="s2">&quot;revision&quot;</span><span class="p">))</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">rev</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">rev</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="n">NonregisteredDBRecordError</span><span class="p">(</span>
+                <span class="s2">&quot;Revision not registered in </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dir</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">rev</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span></div>
+
+
+    <span class="k">def</span> <span class="nf">__records</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">kind</span><span class="p">,</span> <span class="n">names</span><span class="p">,</span> <span class="n">label</span><span class="p">,</span> <span class="n">existing</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; fetches the given records</span>
+
+<span class="sd">        :param kind: record kind, i.e. components, datasources or selections</span>
+<span class="sd">        :type kind: :obj:`str`</span>
+<span class="sd">        :param names: list of record names</span>
+<span class="sd">        :type names: :obj:`list` &lt;:obj:`str`&gt;</span>
+<span class="sd">        :param label: record label of the error message</span>
+<span class="sd">        :type label: :obj:`str`</span>
+<span class="sd">        :param existing: a dictionary of the existing records, without</span>
+<span class="sd">                         errors of the missing ones</span>
+<span class="sd">        :type existing: :obj:`bool`</span>
+<span class="sd">        :returns: list of the records, in the order of names, or with</span>
+<span class="sd">                  existing the dictionary of the existing ones: name, xml</span>
+<span class="sd">        :rtype: :obj:`list` &lt;:obj:`str`&gt; or</span>
+<span class="sd">                :obj:`dict` &lt;:obj:`str`, :obj:`str`&gt;</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">argout</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">found</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dir</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">ar</span> <span class="ow">in</span> <span class="n">names</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">ar</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">found</span><span class="p">:</span>
+                    <span class="k">try</span><span class="p">:</span>
+                        <span class="n">found</span><span class="p">[</span><span class="n">ar</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__read</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__file</span><span class="p">(</span><span class="n">kind</span><span class="p">,</span> <span class="n">ar</span><span class="p">))</span> \
+                            <span class="k">if</span> <span class="n">ar</span> <span class="k">else</span> <span class="kc">None</span>
+                    <span class="k">except</span> <span class="n">NonregisteredDBRecordError</span><span class="p">:</span>
+                        <span class="c1"># e.g. a too long name: not registered</span>
+                        <span class="n">found</span><span class="p">[</span><span class="n">ar</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="n">found</span><span class="p">[</span><span class="n">ar</span><span class="p">]:</span>
+                    <span class="k">if</span> <span class="n">existing</span><span class="p">:</span>
+                        <span class="k">continue</span>
+                    <span class="k">raise</span> <span class="n">NonregisteredDBRecordError</span><span class="p">(</span>
+                        <span class="s2">&quot;</span><span class="si">%s</span><span class="s2"> </span><span class="si">%s</span><span class="s2"> not registered in the database&quot;</span> <span class="o">%</span> <span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="n">ar</span><span class="p">))</span>
+                <span class="n">argout</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">found</span><span class="p">[</span><span class="n">ar</span><span class="p">])</span>
+        <span class="k">if</span> <span class="n">existing</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">{</span><span class="n">nm</span><span class="p">:</span> <span class="n">xml</span> <span class="k">for</span> <span class="n">nm</span><span class="p">,</span> <span class="n">xml</span> <span class="ow">in</span> <span class="n">found</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">xml</span><span class="p">}</span>
+        <span class="k">return</span> <span class="n">argout</span>
+
+<div class="viewcode-block" id="FileDataBase.components">
+<a class="viewcode-back" href="../../nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.components">[docs]</a>
+    <span class="k">def</span> <span class="nf">components</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">names</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; fetches the required components</span>
+
+<span class="sd">        :param names: list of component names</span>
+<span class="sd">        :type names: :obj:`list` &lt;:obj:`str`&gt;</span>
+<span class="sd">        :returns: list of given components</span>
+<span class="sd">        :rtype: :obj:`list` &lt;:obj:`str`&gt;</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__records</span><span class="p">(</span><span class="s2">&quot;components&quot;</span><span class="p">,</span> <span class="n">names</span><span class="p">,</span> <span class="s2">&quot;Component&quot;</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="FileDataBase.selections">
+<a class="viewcode-back" href="../../nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.selections">[docs]</a>
+    <span class="k">def</span> <span class="nf">selections</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">names</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; fetches the required selections</span>
+
+<span class="sd">        :param names: list of selection names</span>
+<span class="sd">        :type names: :obj:`list` &lt;:obj:`str`&gt;</span>
+<span class="sd">        :returns: list of given selections</span>
+<span class="sd">        :rtype: :obj:`list` &lt;:obj:`str`&gt;</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__records</span><span class="p">(</span><span class="s2">&quot;selections&quot;</span><span class="p">,</span> <span class="n">names</span><span class="p">,</span> <span class="s2">&quot;Selection&quot;</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="FileDataBase.dataSources">
+<a class="viewcode-back" href="../../nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.dataSources">[docs]</a>
+    <span class="k">def</span> <span class="nf">dataSources</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">names</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; fetches the required datasources</span>
+
+<span class="sd">        :param names: list of datasource names</span>
+<span class="sd">        :type names: :obj:`list` &lt;:obj:`str`&gt;</span>
+<span class="sd">        :returns: list of given datasources</span>
+<span class="sd">        :rtype: :obj:`list` &lt;:obj:`str`&gt;</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__records</span><span class="p">(</span><span class="s2">&quot;datasources&quot;</span><span class="p">,</span> <span class="n">names</span><span class="p">,</span> <span class="s2">&quot;DataSource&quot;</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="FileDataBase.existingDataSources">
+<a class="viewcode-back" href="../../nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.existingDataSources">[docs]</a>
+    <span class="k">def</span> <span class="nf">existingDataSources</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">names</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; fetches the existing datasources of the given ones</span>
+
+<span class="sd">        :param names: list of datasource names</span>
+<span class="sd">        :type names: :obj:`list` &lt;:obj:`str`&gt;</span>
+<span class="sd">        :returns: dictionary of the existing datasources: name, xml</span>
+<span class="sd">        :rtype: :obj:`dict` &lt;:obj:`str`, :obj:`str`&gt;</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__records</span><span class="p">(</span><span class="s2">&quot;datasources&quot;</span><span class="p">,</span> <span class="n">names</span><span class="p">,</span> <span class="s2">&quot;DataSource&quot;</span><span class="p">,</span>
+                              <span class="n">existing</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
+
+
+    <span class="k">def</span> <span class="nf">__available</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">kind</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; fetches the names of the available records</span>
+
+<span class="sd">        :param kind: record kind, i.e. components, datasources or selections</span>
+<span class="sd">        :type kind: :obj:`str`</span>
+<span class="sd">        :returns: list of the available record names, sorted</span>
+<span class="sd">        :rtype: :obj:`list` &lt;:obj:`str`&gt;</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dir</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">[]</span>
+        <span class="n">sub</span><span class="p">,</span> <span class="n">suffix</span> <span class="o">=</span> <span class="n">KINDS</span><span class="p">[</span><span class="n">kind</span><span class="p">]</span>
+        <span class="n">names</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">fnames</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">listdir</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__path</span><span class="p">(</span><span class="n">sub</span><span class="p">))</span>
+        <span class="k">except</span> <span class="ne">FileNotFoundError</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">fname</span> <span class="ow">in</span> <span class="n">fnames</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">fname</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">&quot;.&quot;</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">fname</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="n">suffix</span><span class="p">)</span> <span class="ow">or</span> \
+                    <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__path</span><span class="p">(</span><span class="n">sub</span><span class="p">,</span> <span class="n">fname</span><span class="p">)):</span>
+                <span class="k">continue</span>
+            <span class="n">name</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">fname</span><span class="p">[:</span><span class="o">-</span><span class="nb">len</span><span class="p">(</span><span class="n">suffix</span><span class="p">)])</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">canonical</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="o">==</span> <span class="n">fname</span><span class="p">[:</span><span class="o">-</span><span class="nb">len</span><span class="p">(</span><span class="n">suffix</span><span class="p">)]</span>
+            <span class="k">except</span> <span class="n">NonregisteredDBRecordError</span><span class="p">:</span>
+                <span class="n">canonical</span> <span class="o">=</span> <span class="kc">False</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">canonical</span><span class="p">:</span>
+                <span class="c1"># e.g. &quot;my comp.xml&quot; copied by hand, read as my%20comp.xml</span>
+                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_streams</span> <span class="ow">and</span> <span class="n">fname</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">__warned</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">__warned</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">fname</span><span class="p">)</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_streams</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+                        <span class="s2">&quot;FileDataBase: </span><span class="si">%s</span><span class="s2"> skipped, the name has to be &quot;</span>
+                        <span class="s2">&quot;encoded as </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="p">(</span><span class="n">fname</span><span class="p">,</span> <span class="n">quote</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">safe</span><span class="o">=</span><span class="s2">&quot;&quot;</span><span class="p">)))</span>
+                <span class="k">continue</span>
+            <span class="n">names</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">names</span><span class="p">)</span>
+
+<div class="viewcode-block" id="FileDataBase.availableComponents">
+<a class="viewcode-back" href="../../nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.availableComponents">[docs]</a>
+    <span class="k">def</span> <span class="nf">availableComponents</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; fetches the names of available components</span>
+
+<span class="sd">        :returns: list of available components</span>
+<span class="sd">        :rtype: :obj:`list` &lt;:obj:`str`&gt;</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__available</span><span class="p">(</span><span class="s2">&quot;components&quot;</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="FileDataBase.availableSelections">
+<a class="viewcode-back" href="../../nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.availableSelections">[docs]</a>
+    <span class="k">def</span> <span class="nf">availableSelections</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; fetches the names of available selections</span>
+
+<span class="sd">        :returns: list of available selections</span>
+<span class="sd">        :rtype: :obj:`list` &lt;:obj:`str`&gt;</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__available</span><span class="p">(</span><span class="s2">&quot;selections&quot;</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="FileDataBase.availableDataSources">
+<a class="viewcode-back" href="../../nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.availableDataSources">[docs]</a>
+    <span class="k">def</span> <span class="nf">availableDataSources</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; fetches the names of available datasources</span>
+
+<span class="sd">        :returns: list of available datasources</span>
+<span class="sd">        :rtype: :obj:`list` &lt;:obj:`str`&gt;</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__available</span><span class="p">(</span><span class="s2">&quot;datasources&quot;</span><span class="p">)</span></div>
+
+
+    <span class="k">def</span> <span class="nf">__store</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">kind</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span> <span class="n">revision</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; stores the record if it changes</span>
+
+<span class="sd">        :param kind: record kind, i.e. components, datasources or selections</span>
+<span class="sd">        :type kind: :obj:`str`</span>
+<span class="sd">        :param name: record name</span>
+<span class="sd">        :type name: :obj:`str`</span>
+<span class="sd">        :param text: record content</span>
+<span class="sd">        :type text: :obj:`str`</span>
+<span class="sd">        :param revision: if a change increases the revision</span>
+<span class="sd">        :type revision: :obj:`bool`</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__connected</span><span class="p">()</span>
+        <span class="n">path</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__file</span><span class="p">(</span><span class="n">kind</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">__lock</span><span class="p">():</span>
+            <span class="n">old</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__read</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">old</span> <span class="o">!=</span> <span class="n">text</span><span class="p">:</span>
+                <span class="c1"># checked before any change</span>
+                <span class="n">rev</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__revision</span><span class="p">()</span> <span class="k">if</span> <span class="n">revision</span> <span class="k">else</span> <span class="kc">None</span>
+                <span class="n">mandatory</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__mandatory</span><span class="p">()</span> \
+                    <span class="k">if</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">&quot;components&quot;</span> <span class="k">else</span> <span class="p">[]</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">__write</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">old</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">mandatory</span><span class="p">:</span>
+                    <span class="c1"># a new component is not mandatory, e.g. a stale entry</span>
+                    <span class="c1"># of one removed outside the server</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">__setMandatory</span><span class="p">(</span>
+                        <span class="p">[</span><span class="n">nm</span> <span class="k">for</span> <span class="n">nm</span> <span class="ow">in</span> <span class="n">mandatory</span> <span class="k">if</span> <span class="n">nm</span> <span class="o">!=</span> <span class="n">name</span><span class="p">])</span>
+                <span class="k">if</span> <span class="n">revision</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">__incRevision</span><span class="p">(</span><span class="n">rev</span><span class="p">)</span>
+
+<div class="viewcode-block" id="FileDataBase.storeComponent">
+<a class="viewcode-back" href="../../nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.storeComponent">[docs]</a>
+    <span class="k">def</span> <span class="nf">storeComponent</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">xml</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; stores the given component</span>
+
+<span class="sd">        :param name: name of the component to store</span>
+<span class="sd">        :type name: :obj:`str`</span>
+<span class="sd">        :param xml: component tree</span>
+<span class="sd">        :type xml: :obj:`str`</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__store</span><span class="p">(</span><span class="s2">&quot;components&quot;</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">xml</span><span class="p">,</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">isInternal</span><span class="p">(</span><span class="n">name</span><span class="p">))</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dir</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_streams</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_streams</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;FileDataBase::storeComponent()&quot;</span>
+                               <span class="s2">&quot; - store component </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">name</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="FileDataBase.storeDataSource">
+<a class="viewcode-back" href="../../nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.storeDataSource">[docs]</a>
+    <span class="k">def</span> <span class="nf">storeDataSource</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">xml</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; stores the given datasource</span>
+
+<span class="sd">        :param name: name of the datasource to store</span>
+<span class="sd">        :type name: :obj:`str`</span>
+<span class="sd">        :param xml: datasource tree</span>
+<span class="sd">        :type xml: :obj:`str`</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__store</span><span class="p">(</span><span class="s2">&quot;datasources&quot;</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">xml</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dir</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_streams</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_streams</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;FileDataBase::storeDataSource() &quot;</span>
+                               <span class="s2">&quot;- store datasource </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">name</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="FileDataBase.storeSelection">
+<a class="viewcode-back" href="../../nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.storeSelection">[docs]</a>
+    <span class="k">def</span> <span class="nf">storeSelection</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">selection</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; stores the given selection</span>
+
+<span class="sd">        :param name: name of the selection to store</span>
+<span class="sd">        :type name: :obj:`str`</span>
+<span class="sd">        :param selection: selection tree</span>
+<span class="sd">        :type selection: :obj:`str`</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__store</span><span class="p">(</span><span class="s2">&quot;selections&quot;</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">selection</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dir</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_streams</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_streams</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;FileDataBase::storeSelection() &quot;</span>
+                               <span class="s2">&quot;- store selection </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">name</span><span class="p">)</span></div>
+
+
+    <span class="k">def</span> <span class="nf">__mandatory</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; the mandatory components as stored</span>
+
+<span class="sd">        :returns: list of mandatory components</span>
+<span class="sd">        :rtype: :obj:`list` &lt;:obj:`str`&gt;</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">text</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__read</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__path</span><span class="p">(</span><span class="s2">&quot;mandatory.json&quot;</span><span class="p">))</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">text</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">text</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+            <span class="k">return</span> <span class="p">[]</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">names</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="n">names</span> <span class="o">=</span> <span class="n">e</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">names</span><span class="p">,</span> <span class="nb">list</span><span class="p">)</span> <span class="ow">or</span> \
+                <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">nm</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">for</span> <span class="n">nm</span> <span class="ow">in</span> <span class="n">names</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="n">NonregisteredDBRecordError</span><span class="p">(</span>
+                <span class="s2">&quot;Wrong </span><span class="si">%s</span><span class="s2">, not a JSON list of names (</span><span class="si">%s</span><span class="s2">), nothing changed&quot;</span>
+                <span class="o">%</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__path</span><span class="p">(</span><span class="s2">&quot;mandatory.json&quot;</span><span class="p">),</span> <span class="n">names</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">names</span>
+
+    <span class="k">def</span> <span class="nf">__isfile</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">kind</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; if the record file exists, False for names of no file</span>
+
+<span class="sd">        :param kind: record kind, i.e. components, datasources or selections</span>
+<span class="sd">        :type kind: :obj:`str`</span>
+<span class="sd">        :param name: record name</span>
+<span class="sd">        :type name: :obj:`str`</span>
+<span class="sd">        :returns: if the record file exists</span>
+<span class="sd">        :rtype: :obj:`bool`</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__file</span><span class="p">(</span><span class="n">kind</span><span class="p">,</span> <span class="n">name</span><span class="p">))</span>
+        <span class="k">except</span> <span class="n">NonregisteredDBRecordError</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>
+
+    <span class="k">def</span> <span class="nf">__setMandatory</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">names</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; stores the mandatory components</span>
+
+<span class="sd">        :param names: list of mandatory components</span>
+<span class="sd">        :type names: :obj:`list` &lt;:obj:`str`&gt;</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="c1"># without stale names, e.g. of components removed outside the server,</span>
+        <span class="c1"># or names of no file, e.g. empty ones of a file edited by hand</span>
+        <span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="n">nm</span> <span class="k">for</span> <span class="n">nm</span> <span class="ow">in</span> <span class="nb">set</span><span class="p">(</span><span class="n">names</span><span class="p">)</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__isfile</span><span class="p">(</span><span class="s2">&quot;components&quot;</span><span class="p">,</span> <span class="n">nm</span><span class="p">)]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__write</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__path</span><span class="p">(</span><span class="s2">&quot;mandatory.json&quot;</span><span class="p">),</span>
+                     <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">names</span><span class="p">),</span> <span class="n">indent</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<div class="viewcode-block" id="FileDataBase.deleteComponent">
+<a class="viewcode-back" href="../../nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.deleteComponent">[docs]</a>
+    <span class="k">def</span> <span class="nf">deleteComponent</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; deletes the given component</span>
+
+<span class="sd">        :param name: name of the component to delete</span>
+<span class="sd">        :type name: :obj:`str`</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__connected</span><span class="p">()</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">__lock</span><span class="p">():</span>
+            <span class="c1"># checked before any change</span>
+            <span class="n">mandatory</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__mandatory</span><span class="p">()</span>
+            <span class="n">rev</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">isInternal</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">__revision</span><span class="p">()</span>
+            <span class="n">removed</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__remove</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__file</span><span class="p">(</span><span class="s2">&quot;components&quot;</span><span class="p">,</span> <span class="n">name</span><span class="p">))</span>
+            <span class="c1"># also a stale name of a component removed outside the server</span>
+            <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">mandatory</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">__setMandatory</span><span class="p">([</span><span class="n">nm</span> <span class="k">for</span> <span class="n">nm</span> <span class="ow">in</span> <span class="n">mandatory</span> <span class="k">if</span> <span class="n">nm</span> <span class="o">!=</span> <span class="n">name</span><span class="p">])</span>
+            <span class="c1"># the records not changed for a missing one</span>
+            <span class="k">if</span> <span class="n">removed</span> <span class="ow">and</span> <span class="n">rev</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">__incRevision</span><span class="p">(</span><span class="n">rev</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_streams</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_streams</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;FileDataBase::deleteComponent() &quot;</span>
+                               <span class="s2">&quot;- delete component </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">name</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="FileDataBase.deleteSelection">
+<a class="viewcode-back" href="../../nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.deleteSelection">[docs]</a>
+    <span class="k">def</span> <span class="nf">deleteSelection</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; deletes the given selection</span>
+
+<span class="sd">        :param name: name of the selection to delete</span>
+<span class="sd">        :type name: :obj:`str`</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__connected</span><span class="p">()</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">__lock</span><span class="p">():</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">__remove</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__file</span><span class="p">(</span><span class="s2">&quot;selections&quot;</span><span class="p">,</span> <span class="n">name</span><span class="p">))</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_streams</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_streams</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;FileDataBase::deleteSelection() &quot;</span>
+                               <span class="s2">&quot;- delete selection </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">name</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="FileDataBase.deleteDataSource">
+<a class="viewcode-back" href="../../nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.deleteDataSource">[docs]</a>
+    <span class="k">def</span> <span class="nf">deleteDataSource</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; deletes the given datasource</span>
+
+<span class="sd">        :param name: name of the datasource to delete</span>
+<span class="sd">        :type name: :obj:`str`</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__connected</span><span class="p">()</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">__lock</span><span class="p">():</span>
+            <span class="n">rev</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__revision</span><span class="p">()</span>
+            <span class="c1"># nothing changed for a missing one</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__remove</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__file</span><span class="p">(</span><span class="s2">&quot;datasources&quot;</span><span class="p">,</span> <span class="n">name</span><span class="p">)):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">__incRevision</span><span class="p">(</span><span class="n">rev</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_streams</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_streams</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;FileDataBase::deleteDataSource() &quot;</span>
+                               <span class="s2">&quot;- datasource </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">name</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="FileDataBase.setMandatory">
+<a class="viewcode-back" href="../../nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.setMandatory">[docs]</a>
+    <span class="k">def</span> <span class="nf">setMandatory</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; sets components as mandatory</span>
+
+<span class="sd">        :param name: name of the component</span>
+<span class="sd">        :type name: :obj:`str`</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__connected</span><span class="p">()</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">__lock</span><span class="p">():</span>
+            <span class="n">mandatory</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__mandatory</span><span class="p">()</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__read</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__file</span><span class="p">(</span><span class="s2">&quot;components&quot;</span><span class="p">,</span> <span class="n">name</span><span class="p">))</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> \
+                    <span class="ow">and</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">mandatory</span><span class="p">:</span>
+                <span class="n">rev</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__revision</span><span class="p">()</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">__setMandatory</span><span class="p">(</span><span class="n">mandatory</span> <span class="o">+</span> <span class="p">[</span><span class="n">name</span><span class="p">])</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">__incRevision</span><span class="p">(</span><span class="n">rev</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_streams</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_streams</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+                <span class="s2">&quot;FileDataBase::setMandatory() - component </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">name</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="FileDataBase.unsetMandatory">
+<a class="viewcode-back" href="../../nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.unsetMandatory">[docs]</a>
+    <span class="k">def</span> <span class="nf">unsetMandatory</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;sets components as not mandatory</span>
+
+<span class="sd">        :param name: name of the component to delete</span>
+<span class="sd">        :type name: :obj:`str`</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__connected</span><span class="p">()</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">__lock</span><span class="p">():</span>
+            <span class="n">mandatory</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__mandatory</span><span class="p">()</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__read</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__file</span><span class="p">(</span><span class="s2">&quot;components&quot;</span><span class="p">,</span> <span class="n">name</span><span class="p">))</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> \
+                    <span class="ow">and</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">mandatory</span><span class="p">:</span>
+                <span class="n">rev</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__revision</span><span class="p">()</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">__setMandatory</span><span class="p">([</span><span class="n">nm</span> <span class="k">for</span> <span class="n">nm</span> <span class="ow">in</span> <span class="n">mandatory</span> <span class="k">if</span> <span class="n">nm</span> <span class="o">!=</span> <span class="n">name</span><span class="p">])</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">__incRevision</span><span class="p">(</span><span class="n">rev</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_streams</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_streams</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;FileDataBase::unsetMandatory() &quot;</span>
+                               <span class="s2">&quot;- component </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">name</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="FileDataBase.mandatory">
+<a class="viewcode-back" href="../../nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.mandatory">[docs]</a>
+    <span class="k">def</span> <span class="nf">mandatory</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; provides mandatory components</span>
+
+<span class="sd">        :returns: list of mandatory components</span>
+<span class="sd">        :rtype: :obj:`list` &lt;:obj:`str`&gt;</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dir</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">[]</span>
+        <span class="n">components</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">availableComponents</span><span class="p">())</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">nm</span> <span class="k">for</span> <span class="n">nm</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">__mandatory</span><span class="p">()</span> <span class="k">if</span> <span class="n">nm</span> <span class="ow">in</span> <span class="n">components</span><span class="p">]</span></div>
+</div>
+
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="k">pass</span>
+</pre></div>
+
+    </div>
+      
+  </div>
+</div>
+<footer class="footer">
+  <div class="container">
+    <p class="pull-right">
+      <a href="#">Back to top</a>
+      
+    </p>
+    <p>
+        &copy; Copyright 2012-2017 DESY, Jan Kotanski &lt;jkotan@mail.desy.de&gt;
+
+GNU GENERAL PUBLIC LICENSE, version 3.<br/>
+      Created using <a href="http://sphinx-doc.org/">Sphinx</a> 8.1.3.<br/>
+    </p>
+  </div>
+</footer>
+  </body>
+</html>

@@ -4,10 +4,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>nxsconfigserver.Merger &#8212; nxsconfigserver 2.28.0 documentation</title>
+    <title>nxsconfigserver.Merger &#8212; nxsconfigserver 2.29.0 documentation</title>
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=fa44fd50" />
     <link rel="stylesheet" type="text/css" href="../../_static/bootstrap-sphinx.css?v=4468db6d" />
-    <script src="../../_static/documentation_options.js?v=68901052"></script>
+    <script src="../../_static/documentation_options.js?v=19455a0b"></script>
     <script src="../../_static/doctools.js?v=9bcbadda"></script>
     <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
@@ -34,7 +34,7 @@
         </button>
         <a class="navbar-brand" href="../../index.html">
           nxsconfigserver</a>
-        <span class="navbar-text navbar-version pull-left"><b>2.28</b></span>
+        <span class="navbar-text navbar-version pull-left"><b>2.29</b></span>
       </div>
 
         <div class="collapse navbar-collapse nav-collapse">
@@ -54,6 +54,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../nxsconfigserver.html#submodules">Submodules</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../nxsconfigserver.html#module-nxsconfigserver.ComponentParser">nxsconfigserver.ComponentParser module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../nxsconfigserver.html#module-nxsconfigserver.Errors">nxsconfigserver.Errors module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../nxsconfigserver.html#module-nxsconfigserver.FileDataBase">nxsconfigserver.FileDataBase module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../nxsconfigserver.html#module-nxsconfigserver.MYSQLDataBase">nxsconfigserver.MYSQLDataBase module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../nxsconfigserver.html#module-nxsconfigserver.Merger">nxsconfigserver.Merger module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../nxsconfigserver.html#module-nxsconfigserver.NXSConfigServer">nxsconfigserver.NXSConfigServer module</a></li>
@@ -112,6 +113,7 @@
       <li><a class="reference external" href="../../index/../../latest/index.html">v:latest</a></li>
       <li><a class="reference external" href="../../index/../../stable/index.html">v:stable</a></li>
       
+      <li><a class="reference external" href="../../index/../../v2.29.0/index.html">v2.29.0</a></li>
       <li><a class="reference external" href="../../index/../../v2.28.0/index.html">v2.28.0</a></li>
       <li><a class="reference external" href="../../index/../../v2.27.1/index.html">v2.27.1</a></li>
       <li><a class="reference external" href="../../index/../../v2.26.0/index.html">v2.26.0</a></li>
@@ -147,6 +149,7 @@
 <span class="sd">&quot;&quot;&quot; Classes for merging DOM component trees &quot;&quot;&quot;</span>
 
 <span class="kn">import</span> <span class="nn">re</span>
+<span class="kn">import</span> <span class="nn">heapq</span>
 
 <span class="kn">import</span> <span class="nn">xml.etree.ElementTree</span> <span class="k">as</span> <span class="nn">et</span>
 <span class="kn">from</span> <span class="nn">lxml.etree</span> <span class="kn">import</span> <span class="n">XMLParser</span>
@@ -381,10 +384,10 @@
         <span class="n">tags</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="n">attr1</span> <span class="o">=</span> <span class="n">elem1</span><span class="o">.</span><span class="n">attrib</span>
         <span class="n">attr2</span> <span class="o">=</span> <span class="n">elem2</span><span class="o">.</span><span class="n">attrib</span>
-        <span class="k">for</span> <span class="n">i1</span> <span class="ow">in</span> <span class="n">attr1</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
-            <span class="k">for</span> <span class="n">i2</span> <span class="ow">in</span> <span class="n">attr2</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
-                <span class="k">if</span> <span class="n">i1</span> <span class="o">==</span> <span class="n">i2</span> <span class="ow">and</span> <span class="n">attr1</span><span class="p">[</span><span class="n">i1</span><span class="p">]</span> <span class="o">!=</span> <span class="n">attr2</span><span class="p">[</span><span class="n">i2</span><span class="p">]:</span>
-                    <span class="n">tags</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="nb">str</span><span class="p">(</span><span class="n">attr1</span><span class="p">[</span><span class="n">i1</span><span class="p">]),</span> <span class="nb">str</span><span class="p">(</span><span class="n">attr2</span><span class="p">[</span><span class="n">i2</span><span class="p">])))</span>
+        <span class="k">for</span> <span class="n">i1</span><span class="p">,</span> <span class="n">at1</span> <span class="ow">in</span> <span class="n">attr1</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">at2</span> <span class="o">=</span> <span class="n">attr2</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">i1</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">at2</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">at1</span> <span class="o">!=</span> <span class="n">at2</span><span class="p">:</span>
+                <span class="n">tags</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="nb">str</span><span class="p">(</span><span class="n">at1</span><span class="p">),</span> <span class="nb">str</span><span class="p">(</span><span class="n">at2</span><span class="p">)))</span>
         <span class="k">return</span> <span class="n">tags</span>
 
     <span class="nd">@classmethod</span>
@@ -462,24 +465,10 @@
         <span class="k">if</span> <span class="n">node</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
 
             <span class="n">children</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
-            <span class="n">c1</span> <span class="o">=</span> <span class="mi">0</span>
             <span class="k">if</span> <span class="nb">str</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">tag</span><span class="p">)</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">switchable</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">switchdatasources</span><span class="p">:</span>
                 <span class="c1"># print(&quot;NODE&quot;, node.tag, node.get(&quot;name&quot;))</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">__switch</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
-            <span class="k">while</span> <span class="n">c1</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">children</span><span class="p">):</span>
-                <span class="n">child1</span> <span class="o">=</span> <span class="n">children</span><span class="p">[</span><span class="n">c1</span><span class="p">]</span>
-                <span class="n">c2</span> <span class="o">=</span> <span class="n">c1</span> <span class="o">+</span> <span class="mi">1</span>
-                <span class="k">while</span> <span class="n">c2</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">children</span><span class="p">):</span>
-                    <span class="n">child2</span> <span class="o">=</span> <span class="n">children</span><span class="p">[</span><span class="n">c2</span><span class="p">]</span>
-                    <span class="k">if</span> <span class="n">child1</span> <span class="o">!=</span> <span class="n">child2</span><span class="p">:</span>
-                        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__areMergeable</span><span class="p">(</span>
-                                <span class="n">child1</span><span class="p">,</span> <span class="n">child2</span><span class="p">,</span>
-                                <span class="n">ancestors</span><span class="p">,</span> <span class="n">node</span><span class="p">):</span>
-                            <span class="bp">self</span><span class="o">.</span><span class="n">__mergeNodes</span><span class="p">(</span><span class="n">child1</span><span class="p">,</span> <span class="n">child2</span><span class="p">,</span> <span class="n">node</span><span class="p">)</span>
-                            <span class="n">children</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">c2</span><span class="p">)</span>
-                            <span class="n">c2</span> <span class="o">-=</span> <span class="mi">1</span>
-                    <span class="n">c2</span> <span class="o">+=</span> <span class="mi">1</span>
-                <span class="n">c1</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">__mergeSiblings</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">children</span><span class="p">,</span> <span class="n">ancestors</span><span class="p">)</span>
 
             <span class="n">nName</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">tag</span><span class="p">)</span>
 
@@ -525,6 +514,83 @@
                          <span class="n">child</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;type&quot;</span><span class="p">))):</span>
                         <span class="n">node</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">child</span><span class="p">)</span>
                 <span class="n">c1</span> <span class="o">+=</span> <span class="mi">1</span>
+
+    <span class="k">def</span> <span class="nf">__mergeSiblings</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node</span><span class="p">,</span> <span class="n">children</span><span class="p">,</span> <span class="n">ancestors</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; merges the mergeable children of the node: each child with the</span>
+<span class="sd">        next ones in their order, as all the pairs would be, but without the</span>
+<span class="sd">        pairs which __areMergeable rejects without any side effect, i.e. of</span>
+<span class="sd">        different tags or, apart from the singles, of different names</span>
+
+<span class="sd">        :param node: the parent node</span>
+<span class="sd">        :type node: :obj:`xml.etree.ElementTree.Element`</span>
+<span class="sd">        :param children: the children of the node</span>
+<span class="sd">        :type children: :obj:`list` &lt;:obj:`xml.etree.ElementTree.Element`&gt;</span>
+<span class="sd">        :param ancestors: list with NeXus path nodes (tag, name, type)</span>
+<span class="sd">        :type ancestors: :obj:`list`&lt; (:obj:`str`,:obj:`str`,:obj:`str`) &gt;</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="c1"># the indices of the children by tag, by tag and name and of the</span>
+        <span class="c1"># children without name, by tag; the attributes of a child change</span>
+        <span class="c1"># only when it is merged into, i.e. after its index was passed</span>
+        <span class="n">bytag</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="n">byname</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="n">unnamed</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">ic</span><span class="p">,</span> <span class="n">child</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">children</span><span class="p">):</span>
+            <span class="n">bytag</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">child</span><span class="o">.</span><span class="n">tag</span><span class="p">,</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ic</span><span class="p">)</span>
+            <span class="n">name</span> <span class="o">=</span> <span class="n">child</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;name&quot;</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">name</span><span class="p">:</span>
+                <span class="n">byname</span><span class="o">.</span><span class="n">setdefault</span><span class="p">((</span><span class="n">child</span><span class="o">.</span><span class="n">tag</span><span class="p">,</span> <span class="n">name</span><span class="p">),</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ic</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">unnamed</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">child</span><span class="o">.</span><span class="n">tag</span><span class="p">,</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ic</span><span class="p">)</span>
+        <span class="n">merged</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">c1</span><span class="p">,</span> <span class="n">child1</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">children</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">c1</span> <span class="ow">in</span> <span class="n">merged</span> <span class="ow">or</span> <span class="n">child1</span><span class="o">.</span><span class="n">getparent</span><span class="p">()</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">node</span><span class="p">:</span>
+                <span class="c1"># merged or removed, e.g. a CLIENT one by a TANGO one</span>
+                <span class="k">continue</span>
+            <span class="n">tag</span> <span class="o">=</span> <span class="n">child1</span><span class="o">.</span><span class="n">tag</span>
+            <span class="n">name1</span> <span class="o">=</span> <span class="n">child1</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;name&quot;</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">name1</span> <span class="ow">and</span> <span class="nb">str</span><span class="p">(</span><span class="n">tag</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">singles</span><span class="p">:</span>
+                <span class="c1"># the same name or without name; the name of child1 does not</span>
+                <span class="c1"># change: a sibling with another name, also name=&quot;&quot;, is not</span>
+                <span class="c1"># mergeable because of the different name attribute</span>
+                <span class="n">candidates</span> <span class="o">=</span> <span class="n">heapq</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span>
+                    <span class="p">(</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">byname</span><span class="p">[(</span><span class="n">tag</span><span class="p">,</span> <span class="n">name1</span><span class="p">)]</span> <span class="k">if</span> <span class="n">i</span> <span class="o">&gt;</span> <span class="n">c1</span><span class="p">),</span>
+                    <span class="p">(</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">unnamed</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">tag</span><span class="p">,</span> <span class="p">[])</span> <span class="k">if</span> <span class="n">i</span> <span class="o">&gt;</span> <span class="n">c1</span><span class="p">))</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">candidates</span> <span class="o">=</span> <span class="p">(</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">bytag</span><span class="p">[</span><span class="n">tag</span><span class="p">]</span> <span class="k">if</span> <span class="n">i</span> <span class="o">&gt;</span> <span class="n">c1</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">c2</span> <span class="ow">in</span> <span class="n">candidates</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">__mergePair</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">children</span><span class="p">,</span> <span class="n">merged</span><span class="p">,</span> <span class="n">c1</span><span class="p">,</span> <span class="n">c2</span><span class="p">,</span> <span class="n">ancestors</span><span class="p">)</span>
+
+    <span class="k">def</span> <span class="nf">__mergePair</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node</span><span class="p">,</span> <span class="n">children</span><span class="p">,</span> <span class="n">merged</span><span class="p">,</span> <span class="n">c1</span><span class="p">,</span> <span class="n">c2</span><span class="p">,</span> <span class="n">ancestors</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; merges the children c2 into c1 if they are mergeable</span>
+
+<span class="sd">        :param node: the parent node</span>
+<span class="sd">        :type node: :obj:`xml.etree.ElementTree.Element`</span>
+<span class="sd">        :param children: the children of the node</span>
+<span class="sd">        :type children: :obj:`list` &lt;:obj:`xml.etree.ElementTree.Element`&gt;</span>
+<span class="sd">        :param merged: indices of the merged children</span>
+<span class="sd">        :type merged: :obj:`set` &lt;:obj:`int`&gt;</span>
+<span class="sd">        :param c1: index of the first child</span>
+<span class="sd">        :type c1: :obj:`int`</span>
+<span class="sd">        :param c2: index of the second child</span>
+<span class="sd">        :type c2: :obj:`int`</span>
+<span class="sd">        :param ancestors: list with NeXus path nodes (tag, name, type)</span>
+<span class="sd">        :type ancestors: :obj:`list`&lt; (:obj:`str`,:obj:`str`,:obj:`str`) &gt;</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="n">c2</span> <span class="ow">in</span> <span class="n">merged</span> <span class="ow">or</span> <span class="n">c2</span> <span class="o">==</span> <span class="n">c1</span><span class="p">:</span>
+            <span class="k">return</span>
+        <span class="n">child1</span> <span class="o">=</span> <span class="n">children</span><span class="p">[</span><span class="n">c1</span><span class="p">]</span>
+        <span class="n">child2</span> <span class="o">=</span> <span class="n">children</span><span class="p">[</span><span class="n">c2</span><span class="p">]</span>
+        <span class="c1"># removed ones, e.g. by __areMergeable as a CLIENT one of a TANGO</span>
+        <span class="c1"># one, are not merged, e.g. a later child into a removed one</span>
+        <span class="k">if</span> <span class="n">child1</span><span class="o">.</span><span class="n">getparent</span><span class="p">()</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">node</span><span class="p">:</span>
+            <span class="k">return</span>
+        <span class="k">if</span> <span class="n">child2</span><span class="o">.</span><span class="n">getparent</span><span class="p">()</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">node</span><span class="p">:</span>
+            <span class="n">merged</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">c2</span><span class="p">)</span>
+            <span class="k">return</span>
+        <span class="k">if</span> <span class="n">child1</span> <span class="o">!=</span> <span class="n">child2</span> <span class="ow">and</span> \
+                <span class="bp">self</span><span class="o">.</span><span class="n">__areMergeable</span><span class="p">(</span><span class="n">child1</span><span class="p">,</span> <span class="n">child2</span><span class="p">,</span> <span class="n">ancestors</span><span class="p">,</span> <span class="n">node</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">__mergeNodes</span><span class="p">(</span><span class="n">child1</span><span class="p">,</span> <span class="n">child2</span><span class="p">,</span> <span class="n">node</span><span class="p">)</span>
+            <span class="n">merged</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">c2</span><span class="p">)</span>
 
     <span class="k">def</span> <span class="nf">__getTextDataSource</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node</span><span class="p">,</span> <span class="n">dslist</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot; find first datasources node and name in text nodes of the node</span>
@@ -768,6 +834,8 @@
 <span class="sd">        &quot;&quot;&quot;</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">__root</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="n">rootDef</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="c1">#: the texts of the definitions, each one once</span>
+        <span class="n">texts</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="k">for</span> <span class="n">cp</span> <span class="ow">in</span> <span class="n">components</span><span class="p">:</span>
             <span class="n">dcp</span> <span class="o">=</span> <span class="kc">None</span>
             <span class="k">if</span> <span class="n">cp</span><span class="p">:</span>
@@ -781,15 +849,20 @@
                 <span class="k">if</span> <span class="n">dcp</span><span class="o">.</span><span class="n">tag</span> <span class="o">!=</span> <span class="s2">&quot;definition&quot;</span><span class="p">:</span>
                     <span class="k">raise</span> <span class="n">UndefinedTagError</span><span class="p">(</span><span class="s2">&quot;&lt;definition&gt; not defined&quot;</span><span class="p">)</span>
                 <span class="n">rootDef</span> <span class="o">=</span> <span class="n">dcp</span>
+                <span class="k">if</span> <span class="n">rootDef</span><span class="o">.</span><span class="n">text</span> <span class="ow">and</span> <span class="n">rootDef</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+                    <span class="n">texts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">rootDef</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span>
             <span class="k">else</span><span class="p">:</span>
                 <span class="k">if</span> <span class="n">dcp</span><span class="o">.</span><span class="n">tag</span> <span class="o">!=</span> <span class="s2">&quot;definition&quot;</span><span class="p">:</span>
                     <span class="k">raise</span> <span class="n">UndefinedTagError</span><span class="p">(</span><span class="s2">&quot;&lt;definition&gt; not defined&quot;</span><span class="p">)</span>
                 <span class="k">for</span> <span class="n">cd</span> <span class="ow">in</span> <span class="n">dcp</span><span class="p">:</span>
                     <span class="n">rootDef</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">cd</span><span class="p">)</span>
-                <span class="n">txt</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__getText</span><span class="p">(</span><span class="n">dcp</span><span class="p">)</span>
-                <span class="k">if</span> <span class="n">txt</span> <span class="ow">and</span> <span class="nb">str</span><span class="p">(</span><span class="n">txt</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
-                    <span class="k">if</span> <span class="n">rootDef</span><span class="o">.</span><span class="n">text</span> <span class="o">!=</span> <span class="n">txt</span><span class="p">:</span>
-                        <span class="n">rootDef</span><span class="o">.</span><span class="n">text</span> <span class="o">+=</span> <span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span> <span class="o">+</span> <span class="n">txt</span></div>
+                <span class="n">txt</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__getText</span><span class="p">(</span><span class="n">dcp</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">&quot;&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+                <span class="k">if</span> <span class="n">txt</span> <span class="ow">and</span> <span class="n">txt</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">texts</span><span class="p">:</span>
+                    <span class="n">texts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">txt</span><span class="p">)</span>
+                    <span class="k">if</span> <span class="n">rootDef</span><span class="o">.</span><span class="n">text</span> <span class="ow">and</span> <span class="n">rootDef</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+                        <span class="n">rootDef</span><span class="o">.</span><span class="n">text</span> <span class="o">+=</span> <span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span> <span class="o">+</span> <span class="n">txt</span>
+                    <span class="k">else</span><span class="p">:</span>
+                        <span class="n">rootDef</span><span class="o">.</span><span class="n">text</span> <span class="o">=</span> <span class="n">txt</span></div>
 
 
 <div class="viewcode-block" id="Merger.toString">

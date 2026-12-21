@@ -20,6 +20,14 @@ nxsconfigserver.Errors module
     :undoc-members:
     :show-inheritance:
 
+nxsconfigserver.FileDataBase module
+-----------------------------------
+
+.. automodule:: nxsconfigserver.FileDataBase
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
 nxsconfigserver.MYSQLDataBase module
 ------------------------------------
 

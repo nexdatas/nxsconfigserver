@@ -5,10 +5,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>nxsconfigserver package &#8212; nxsconfigserver 2.28.0 documentation</title>
+    <title>nxsconfigserver package &#8212; nxsconfigserver 2.29.0 documentation</title>
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=fa44fd50" />
     <link rel="stylesheet" type="text/css" href="_static/bootstrap-sphinx.css?v=4468db6d" />
-    <script src="_static/documentation_options.js?v=68901052"></script>
+    <script src="_static/documentation_options.js?v=19455a0b"></script>
     <script src="_static/doctools.js?v=9bcbadda"></script>
     <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <link rel="index" title="Index" href="genindex.html" />
@@ -36,7 +36,7 @@
         </button>
         <a class="navbar-brand" href="index.html">
           nxsconfigserver</a>
-        <span class="navbar-text navbar-version pull-left"><b>2.28</b></span>
+        <span class="navbar-text navbar-version pull-left"><b>2.29</b></span>
       </div>
 
         <div class="collapse navbar-collapse nav-collapse">
@@ -56,6 +56,7 @@
 <li class="toctree-l2"><a class="reference internal" href="#submodules">Submodules</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#module-nxsconfigserver.ComponentParser">nxsconfigserver.ComponentParser module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#module-nxsconfigserver.Errors">nxsconfigserver.Errors module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#module-nxsconfigserver.FileDataBase">nxsconfigserver.FileDataBase module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#module-nxsconfigserver.MYSQLDataBase">nxsconfigserver.MYSQLDataBase module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#module-nxsconfigserver.Merger">nxsconfigserver.Merger module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#module-nxsconfigserver.NXSConfigServer">nxsconfigserver.NXSConfigServer module</a></li>
@@ -101,19 +102,54 @@
 <li><a class="reference internal" href="#nxsconfigserver.Errors.WrongXMLError"><code class="docutils literal notranslate"><span class="pre">WrongXMLError</span></code></a></li>
 </ul>
 </li>
+<li><a class="reference internal" href="#module-nxsconfigserver.FileDataBase">nxsconfigserver.FileDataBase module</a><ul>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase"><code class="docutils literal notranslate"><span class="pre">FileDataBase</span></code></a><ul>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.availableComponents"><code class="docutils literal notranslate"><span class="pre">FileDataBase.availableComponents()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.availableDataSources"><code class="docutils literal notranslate"><span class="pre">FileDataBase.availableDataSources()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.availableSelections"><code class="docutils literal notranslate"><span class="pre">FileDataBase.availableSelections()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.close"><code class="docutils literal notranslate"><span class="pre">FileDataBase.close()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.components"><code class="docutils literal notranslate"><span class="pre">FileDataBase.components()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.connect"><code class="docutils literal notranslate"><span class="pre">FileDataBase.connect()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.dataSources"><code class="docutils literal notranslate"><span class="pre">FileDataBase.dataSources()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.decode"><code class="docutils literal notranslate"><span class="pre">FileDataBase.decode()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.deleteComponent"><code class="docutils literal notranslate"><span class="pre">FileDataBase.deleteComponent()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.deleteDataSource"><code class="docutils literal notranslate"><span class="pre">FileDataBase.deleteDataSource()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.deleteSelection"><code class="docutils literal notranslate"><span class="pre">FileDataBase.deleteSelection()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.directory"><code class="docutils literal notranslate"><span class="pre">FileDataBase.directory</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.encode"><code class="docutils literal notranslate"><span class="pre">FileDataBase.encode()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.existingDataSources"><code class="docutils literal notranslate"><span class="pre">FileDataBase.existingDataSources()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.isInternal"><code class="docutils literal notranslate"><span class="pre">FileDataBase.isInternal()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.isSelected"><code class="docutils literal notranslate"><span class="pre">FileDataBase.isSelected()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.mandatory"><code class="docutils literal notranslate"><span class="pre">FileDataBase.mandatory()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.selections"><code class="docutils literal notranslate"><span class="pre">FileDataBase.selections()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.setMandatory"><code class="docutils literal notranslate"><span class="pre">FileDataBase.setMandatory()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.storeComponent"><code class="docutils literal notranslate"><span class="pre">FileDataBase.storeComponent()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.storeDataSource"><code class="docutils literal notranslate"><span class="pre">FileDataBase.storeDataSource()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.storeSelection"><code class="docutils literal notranslate"><span class="pre">FileDataBase.storeSelection()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.unsetMandatory"><code class="docutils literal notranslate"><span class="pre">FileDataBase.unsetMandatory()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.version"><code class="docutils literal notranslate"><span class="pre">FileDataBase.version()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.KINDS"><code class="docutils literal notranslate"><span class="pre">KINDS</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.MAXNAME"><code class="docutils literal notranslate"><span class="pre">MAXNAME</span></code></a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#module-nxsconfigserver.MYSQLDataBase">nxsconfigserver.MYSQLDataBase module</a><ul>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.INTERNAL_PREFIXES"><code class="docutils literal notranslate"><span class="pre">INTERNAL_PREFIXES</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase</span></code></a><ul>
+<li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.CHUNK"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.CHUNK</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.availableComponents"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.availableComponents()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.availableDataSources"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.availableDataSources()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.availableSelections"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.availableSelections()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.close"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.close()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.components"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.components()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.connect"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.connect()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.connectArgs"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.connectArgs()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.dataSources"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.dataSources()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.deleteComponent"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.deleteComponent()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.deleteDataSource"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.deleteDataSource()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.deleteSelection"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.deleteSelection()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.existingDataSources"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.existingDataSources()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.isInternal"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.isInternal()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.mandatory"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.mandatory()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.selections"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.selections()</span></code></a></li>
@@ -268,6 +304,12 @@
 </ul>
 </li>
 <li><a class="reference internal" href="#module-nxsconfigserver.XMLConfigurator">nxsconfigserver.XMLConfigurator module</a><ul>
+<li><a class="reference internal" href="#nxsconfigserver.XMLConfigurator.NotConnectedDataBase"><code class="docutils literal notranslate"><span class="pre">NotConnectedDataBase</span></code></a><ul>
+<li><a class="reference internal" href="#nxsconfigserver.XMLConfigurator.NotConnectedDataBase.close"><code class="docutils literal notranslate"><span class="pre">NotConnectedDataBase.close()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.XMLConfigurator.NotConnectedDataBase.isInternal"><code class="docutils literal notranslate"><span class="pre">NotConnectedDataBase.isInternal()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.XMLConfigurator.NotConnectedDataBase.version"><code class="docutils literal notranslate"><span class="pre">NotConnectedDataBase.version()</span></code></a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#nxsconfigserver.XMLConfigurator.XMLConfigurator"><code class="docutils literal notranslate"><span class="pre">XMLConfigurator</span></code></a><ul>
 <li><a class="reference internal" href="#nxsconfigserver.XMLConfigurator.XMLConfigurator.availableComponents"><code class="docutils literal notranslate"><span class="pre">XMLConfigurator.availableComponents()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.XMLConfigurator.XMLConfigurator.availableDataSources"><code class="docutils literal notranslate"><span class="pre">XMLConfigurator.availableDataSources()</span></code></a></li>
@@ -381,19 +423,54 @@
 <li><a class="reference internal" href="#nxsconfigserver.Errors.WrongXMLError"><code class="docutils literal notranslate"><span class="pre">WrongXMLError</span></code></a></li>
 </ul>
 </li>
+<li><a class="reference internal" href="#module-nxsconfigserver.FileDataBase">nxsconfigserver.FileDataBase module</a><ul>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase"><code class="docutils literal notranslate"><span class="pre">FileDataBase</span></code></a><ul>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.availableComponents"><code class="docutils literal notranslate"><span class="pre">FileDataBase.availableComponents()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.availableDataSources"><code class="docutils literal notranslate"><span class="pre">FileDataBase.availableDataSources()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.availableSelections"><code class="docutils literal notranslate"><span class="pre">FileDataBase.availableSelections()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.close"><code class="docutils literal notranslate"><span class="pre">FileDataBase.close()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.components"><code class="docutils literal notranslate"><span class="pre">FileDataBase.components()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.connect"><code class="docutils literal notranslate"><span class="pre">FileDataBase.connect()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.dataSources"><code class="docutils literal notranslate"><span class="pre">FileDataBase.dataSources()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.decode"><code class="docutils literal notranslate"><span class="pre">FileDataBase.decode()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.deleteComponent"><code class="docutils literal notranslate"><span class="pre">FileDataBase.deleteComponent()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.deleteDataSource"><code class="docutils literal notranslate"><span class="pre">FileDataBase.deleteDataSource()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.deleteSelection"><code class="docutils literal notranslate"><span class="pre">FileDataBase.deleteSelection()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.directory"><code class="docutils literal notranslate"><span class="pre">FileDataBase.directory</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.encode"><code class="docutils literal notranslate"><span class="pre">FileDataBase.encode()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.existingDataSources"><code class="docutils literal notranslate"><span class="pre">FileDataBase.existingDataSources()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.isInternal"><code class="docutils literal notranslate"><span class="pre">FileDataBase.isInternal()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.isSelected"><code class="docutils literal notranslate"><span class="pre">FileDataBase.isSelected()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.mandatory"><code class="docutils literal notranslate"><span class="pre">FileDataBase.mandatory()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.selections"><code class="docutils literal notranslate"><span class="pre">FileDataBase.selections()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.setMandatory"><code class="docutils literal notranslate"><span class="pre">FileDataBase.setMandatory()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.storeComponent"><code class="docutils literal notranslate"><span class="pre">FileDataBase.storeComponent()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.storeDataSource"><code class="docutils literal notranslate"><span class="pre">FileDataBase.storeDataSource()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.storeSelection"><code class="docutils literal notranslate"><span class="pre">FileDataBase.storeSelection()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.unsetMandatory"><code class="docutils literal notranslate"><span class="pre">FileDataBase.unsetMandatory()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.version"><code class="docutils literal notranslate"><span class="pre">FileDataBase.version()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.KINDS"><code class="docutils literal notranslate"><span class="pre">KINDS</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.MAXNAME"><code class="docutils literal notranslate"><span class="pre">MAXNAME</span></code></a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#module-nxsconfigserver.MYSQLDataBase">nxsconfigserver.MYSQLDataBase module</a><ul>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.INTERNAL_PREFIXES"><code class="docutils literal notranslate"><span class="pre">INTERNAL_PREFIXES</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase</span></code></a><ul>
+<li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.CHUNK"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.CHUNK</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.availableComponents"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.availableComponents()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.availableDataSources"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.availableDataSources()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.availableSelections"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.availableSelections()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.close"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.close()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.components"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.components()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.connect"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.connect()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.connectArgs"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.connectArgs()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.dataSources"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.dataSources()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.deleteComponent"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.deleteComponent()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.deleteDataSource"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.deleteDataSource()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.deleteSelection"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.deleteSelection()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.existingDataSources"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.existingDataSources()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.isInternal"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.isInternal()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.mandatory"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.mandatory()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.selections"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.selections()</span></code></a></li>
@@ -548,6 +625,12 @@
 </ul>
 </li>
 <li><a class="reference internal" href="#module-nxsconfigserver.XMLConfigurator">nxsconfigserver.XMLConfigurator module</a><ul>
+<li><a class="reference internal" href="#nxsconfigserver.XMLConfigurator.NotConnectedDataBase"><code class="docutils literal notranslate"><span class="pre">NotConnectedDataBase</span></code></a><ul>
+<li><a class="reference internal" href="#nxsconfigserver.XMLConfigurator.NotConnectedDataBase.close"><code class="docutils literal notranslate"><span class="pre">NotConnectedDataBase.close()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.XMLConfigurator.NotConnectedDataBase.isInternal"><code class="docutils literal notranslate"><span class="pre">NotConnectedDataBase.isInternal()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.XMLConfigurator.NotConnectedDataBase.version"><code class="docutils literal notranslate"><span class="pre">NotConnectedDataBase.version()</span></code></a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#nxsconfigserver.XMLConfigurator.XMLConfigurator"><code class="docutils literal notranslate"><span class="pre">XMLConfigurator</span></code></a><ul>
 <li><a class="reference internal" href="#nxsconfigserver.XMLConfigurator.XMLConfigurator.availableComponents"><code class="docutils literal notranslate"><span class="pre">XMLConfigurator.availableComponents()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.XMLConfigurator.XMLConfigurator.availableDataSources"><code class="docutils literal notranslate"><span class="pre">XMLConfigurator.availableDataSources()</span></code></a></li>
@@ -608,6 +691,7 @@
       <li><a class="reference external" href="index/../../latest/index.html">v:latest</a></li>
       <li><a class="reference external" href="index/../../stable/index.html">v:stable</a></li>
       
+      <li><a class="reference external" href="index/../../v2.29.0/index.html">v2.29.0</a></li>
       <li><a class="reference external" href="index/../../v2.28.0/index.html">v2.28.0</a></li>
       <li><a class="reference external" href="index/../../v2.27.1/index.html">v2.27.1</a></li>
       <li><a class="reference external" href="index/../../v2.26.0/index.html">v2.26.0</a></li>
@@ -747,6 +831,402 @@
 </dd></dl>
 
 </section>
+<section id="module-nxsconfigserver.FileDataBase">
+<span id="nxsconfigserver-filedatabase-module"></span><h2>nxsconfigserver.FileDataBase module<a class="headerlink" href="#module-nxsconfigserver.FileDataBase" title="Link to this heading">¶</a></h2>
+<p>Provides the access to a configuration directory with NDTS
+configuration files, i.e. the filesystem mode without MySQL</p>
+<p>The directory has the layout:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&lt;</span><span class="n">directory</span><span class="o">&gt;/</span><span class="n">components</span><span class="o">/&lt;</span><span class="n">name</span><span class="o">&gt;.</span><span class="n">xml</span>
+<span class="o">&lt;</span><span class="n">directory</span><span class="o">&gt;/</span><span class="n">datasources</span><span class="o">/&lt;</span><span class="n">name</span><span class="o">&gt;.</span><span class="n">ds</span><span class="o">.</span><span class="n">xml</span>
+<span class="o">&lt;</span><span class="n">directory</span><span class="o">&gt;/</span><span class="n">selections</span><span class="o">/&lt;</span><span class="n">name</span><span class="o">&gt;.</span><span class="n">json</span>
+<span class="o">&lt;</span><span class="n">directory</span><span class="o">&gt;/</span><span class="n">mandatory</span><span class="o">.</span><span class="n">json</span>      <span class="c1"># list of the mandatory components</span>
+<span class="o">&lt;</span><span class="n">directory</span><span class="o">&gt;/</span><span class="n">revision</span>            <span class="c1"># configuration revision, e.g. 0</span>
+</pre></div>
+</div>
+<p>The names are percent-encoded in the file names apart from letters, digits
+and <code class="docutils literal notranslate"><span class="pre">_-.~</span></code>, e.g. <code class="docutils literal notranslate"><span class="pre">a/b</span></code> as <code class="docutils literal notranslate"><span class="pre">a%2Fb</span></code>, and a leading <code class="docutils literal notranslate"><span class="pre">.</span></code> as <code class="docutils literal notranslate"><span class="pre">%2E</span></code>.
+The files are written atomically, i.e. into a temporary file renamed to
+the file, and the changes are serialized by a lock of
+<code class="docutils literal notranslate"><span class="pre">&lt;directory&gt;/.lock</span></code>, so that a server and tools can use the directory
+at the same time. The directory has to be on a local, case-sensitive
+filesystem: the locks of network filesystems are not reliable, and names
+differing only in the letter case would use the same file.</p>
+<p>Files changed outside the server, e.g. by git or copied files of
+nxscreate, do not change the revision, so that the clients which cache by
+the configuration version do not see them: increase the number in
+<code class="docutils literal notranslate"><span class="pre">&lt;directory&gt;/revision</span></code> then as well. The names of such files have to be
+encoded as above, e.g. <code class="docutils literal notranslate"><span class="pre">my%20comp.xml</span></code>; other ones are skipped.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="nxsconfigserver.FileDataBase.FileDataBase">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">FileDataBase</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">streams</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/nxsconfigserver/FileDataBase.html#FileDataBase"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nxsconfigserver.FileDataBase.FileDataBase" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3.5/library/functions.html#object" title="(in Python v3.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>configuration directory with the interface of MYSQLDataBase</p>
+<p>constructor</p>
+<dl class="field-list simple">
+<dt class="field-odd">Brief<span class="colon">:</span></dt>
+<dd class="field-odd"><p>It creates the FileDataBase instance</p>
+</dd>
+<dt class="field-even">Parameters<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>streams</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">StreamSet</span></code> or <a class="reference external" href="https://tango-controls.readthedocs.io/projects/pytango/en/stable/api/server_api/device.html#tango.LatestDeviceImpl" title="(in PyTango v10.3)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tango.LatestDeviceImpl</span></code></a>) – tango-like steamset class</p>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="nxsconfigserver.FileDataBase.FileDataBase.availableComponents">
+<span class="sig-name descname"><span class="pre">availableComponents</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/nxsconfigserver/FileDataBase.html#FileDataBase.availableComponents"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nxsconfigserver.FileDataBase.FileDataBase.availableComponents" title="Link to this definition">¶</a></dt>
+<dd><p>fetches the names of available components</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>list of available components</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#list" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">list</span></code></a> &lt;<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>&gt;</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="nxsconfigserver.FileDataBase.FileDataBase.availableDataSources">
+<span class="sig-name descname"><span class="pre">availableDataSources</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/nxsconfigserver/FileDataBase.html#FileDataBase.availableDataSources"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nxsconfigserver.FileDataBase.FileDataBase.availableDataSources" title="Link to this definition">¶</a></dt>
+<dd><p>fetches the names of available datasources</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>list of available datasources</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#list" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">list</span></code></a> &lt;<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>&gt;</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="nxsconfigserver.FileDataBase.FileDataBase.availableSelections">
+<span class="sig-name descname"><span class="pre">availableSelections</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/nxsconfigserver/FileDataBase.html#FileDataBase.availableSelections"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nxsconfigserver.FileDataBase.FileDataBase.availableSelections" title="Link to this definition">¶</a></dt>
+<dd><p>fetches the names of available selections</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>list of available selections</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#list" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">list</span></code></a> &lt;<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>&gt;</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="nxsconfigserver.FileDataBase.FileDataBase.close">
+<span class="sig-name descname"><span class="pre">close</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/nxsconfigserver/FileDataBase.html#FileDataBase.close"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nxsconfigserver.FileDataBase.FileDataBase.close" title="Link to this definition">¶</a></dt>
+<dd><p>closes the configuration directory, which is used again by the
+next requests as the database connection of MYSQLDataBase</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="nxsconfigserver.FileDataBase.FileDataBase.components">
+<span class="sig-name descname"><span class="pre">components</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">names</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/nxsconfigserver/FileDataBase.html#FileDataBase.components"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nxsconfigserver.FileDataBase.FileDataBase.components" title="Link to this definition">¶</a></dt>
+<dd><p>fetches the required components</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>names</strong> (<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#list" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">list</span></code></a> &lt;<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>&gt;) – list of component names</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>list of given components</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#list" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">list</span></code></a> &lt;<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>&gt;</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="nxsconfigserver.FileDataBase.FileDataBase.connect">
+<span class="sig-name descname"><span class="pre">connect</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">args</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/nxsconfigserver/FileDataBase.html#FileDataBase.connect"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nxsconfigserver.FileDataBase.FileDataBase.connect" title="Link to this definition">¶</a></dt>
+<dd><p>opens the configuration directory, which is created with its
+subdirectories and the revision 0 if they do not exist</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>args</strong> (<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#dict" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dict</span></code></a> &lt;<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>, any&gt;) – arguments with the <code class="docutils literal notranslate"><span class="pre">directory</span></code></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="nxsconfigserver.FileDataBase.FileDataBase.dataSources">
+<span class="sig-name descname"><span class="pre">dataSources</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">names</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/nxsconfigserver/FileDataBase.html#FileDataBase.dataSources"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nxsconfigserver.FileDataBase.FileDataBase.dataSources" title="Link to this definition">¶</a></dt>
+<dd><p>fetches the required datasources</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>names</strong> (<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#list" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">list</span></code></a> &lt;<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>&gt;) – list of datasource names</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>list of given datasources</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#list" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">list</span></code></a> &lt;<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>&gt;</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="nxsconfigserver.FileDataBase.FileDataBase.decode">
+<em class="property"><span class="pre">classmethod</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">decode</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fname</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/nxsconfigserver/FileDataBase.html#FileDataBase.decode"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nxsconfigserver.FileDataBase.FileDataBase.decode" title="Link to this definition">¶</a></dt>
+<dd><p>the record name of a file name part</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>fname</strong> (<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>) – file name part</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>record name</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="nxsconfigserver.FileDataBase.FileDataBase.deleteComponent">
+<span class="sig-name descname"><span class="pre">deleteComponent</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/nxsconfigserver/FileDataBase.html#FileDataBase.deleteComponent"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nxsconfigserver.FileDataBase.FileDataBase.deleteComponent" title="Link to this definition">¶</a></dt>
+<dd><p>deletes the given component</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>name</strong> (<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>) – name of the component to delete</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="nxsconfigserver.FileDataBase.FileDataBase.deleteDataSource">
+<span class="sig-name descname"><span class="pre">deleteDataSource</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/nxsconfigserver/FileDataBase.html#FileDataBase.deleteDataSource"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nxsconfigserver.FileDataBase.FileDataBase.deleteDataSource" title="Link to this definition">¶</a></dt>
+<dd><p>deletes the given datasource</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>name</strong> (<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>) – name of the datasource to delete</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="nxsconfigserver.FileDataBase.FileDataBase.deleteSelection">
+<span class="sig-name descname"><span class="pre">deleteSelection</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/nxsconfigserver/FileDataBase.html#FileDataBase.deleteSelection"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nxsconfigserver.FileDataBase.FileDataBase.deleteSelection" title="Link to this definition">¶</a></dt>
+<dd><p>deletes the given selection</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>name</strong> (<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>) – name of the selection to delete</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="nxsconfigserver.FileDataBase.FileDataBase.directory">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">directory</span></span><a class="headerlink" href="#nxsconfigserver.FileDataBase.FileDataBase.directory" title="Link to this definition">¶</a></dt>
+<dd><p>the configuration directory or None if not connected</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>configuration directory</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="nxsconfigserver.FileDataBase.FileDataBase.encode">
+<em class="property"><span class="pre">classmethod</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">encode</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/nxsconfigserver/FileDataBase.html#FileDataBase.encode"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nxsconfigserver.FileDataBase.FileDataBase.encode" title="Link to this definition">¶</a></dt>
+<dd><p>the file name part of a record name</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>name</strong> (<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>) – record name</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>file name part</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="nxsconfigserver.FileDataBase.FileDataBase.existingDataSources">
+<span class="sig-name descname"><span class="pre">existingDataSources</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">names</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/nxsconfigserver/FileDataBase.html#FileDataBase.existingDataSources"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nxsconfigserver.FileDataBase.FileDataBase.existingDataSources" title="Link to this definition">¶</a></dt>
+<dd><p>fetches the existing datasources of the given ones</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>names</strong> (<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#list" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">list</span></code></a> &lt;<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>&gt;) – list of datasource names</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>dictionary of the existing datasources: name, xml</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#dict" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dict</span></code></a> &lt;<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>&gt;</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="nxsconfigserver.FileDataBase.FileDataBase.isInternal">
+<em class="property"><span class="pre">classmethod</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">isInternal</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/nxsconfigserver/FileDataBase.html#FileDataBase.isInternal"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nxsconfigserver.FileDataBase.FileDataBase.isInternal" title="Link to this definition">¶</a></dt>
+<dd><p>checks if the component is an internal component</p>
+<p>Internal components are <code class="docutils literal notranslate"><span class="pre">__dynamic_component__</span></code> (with optional
+<code class="docutils literal notranslate"><span class="pre">x</span></code> suffixes) stored for every scan and <code class="docutils literal notranslate"><span class="pre">__configuration_*</span></code>
+caches of writer configurations. Storing or deleting them
+does not change the configuration revision.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>name</strong> (<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>) – component name</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>if the component is internal</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3.5/library/functions.html#bool" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bool</span></code></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="nxsconfigserver.FileDataBase.FileDataBase.isSelected">
+<em class="property"><span class="pre">classmethod</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">isSelected</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">args</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/nxsconfigserver/FileDataBase.html#FileDataBase.isSelected"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nxsconfigserver.FileDataBase.FileDataBase.isSelected" title="Link to this definition">¶</a></dt>
+<dd><p>if the connect arguments select a configuration directory, i.e.
+with a directory or only with an empty one, which is an error of
+connect, but not with MySQL arguments and an empty directory</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>args</strong> (<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#dict" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dict</span></code></a> &lt;<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>, any&gt;) – connect arguments, i.e. JSONSettings</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>if FileDataBase is selected</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3.5/library/functions.html#bool" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bool</span></code></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="nxsconfigserver.FileDataBase.FileDataBase.mandatory">
+<span class="sig-name descname"><span class="pre">mandatory</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/nxsconfigserver/FileDataBase.html#FileDataBase.mandatory"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nxsconfigserver.FileDataBase.FileDataBase.mandatory" title="Link to this definition">¶</a></dt>
+<dd><p>provides mandatory components</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>list of mandatory components</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#list" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">list</span></code></a> &lt;<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>&gt;</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="nxsconfigserver.FileDataBase.FileDataBase.selections">
+<span class="sig-name descname"><span class="pre">selections</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">names</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/nxsconfigserver/FileDataBase.html#FileDataBase.selections"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nxsconfigserver.FileDataBase.FileDataBase.selections" title="Link to this definition">¶</a></dt>
+<dd><p>fetches the required selections</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>names</strong> (<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#list" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">list</span></code></a> &lt;<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>&gt;) – list of selection names</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>list of given selections</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#list" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">list</span></code></a> &lt;<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>&gt;</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="nxsconfigserver.FileDataBase.FileDataBase.setMandatory">
+<span class="sig-name descname"><span class="pre">setMandatory</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/nxsconfigserver/FileDataBase.html#FileDataBase.setMandatory"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nxsconfigserver.FileDataBase.FileDataBase.setMandatory" title="Link to this definition">¶</a></dt>
+<dd><p>sets components as mandatory</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>name</strong> (<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>) – name of the component</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="nxsconfigserver.FileDataBase.FileDataBase.storeComponent">
+<span class="sig-name descname"><span class="pre">storeComponent</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">xml</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/nxsconfigserver/FileDataBase.html#FileDataBase.storeComponent"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nxsconfigserver.FileDataBase.FileDataBase.storeComponent" title="Link to this definition">¶</a></dt>
+<dd><p>stores the given component</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>name</strong> (<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>) – name of the component to store</p></li>
+<li><p><strong>xml</strong> (<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>) – component tree</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="nxsconfigserver.FileDataBase.FileDataBase.storeDataSource">
+<span class="sig-name descname"><span class="pre">storeDataSource</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">xml</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/nxsconfigserver/FileDataBase.html#FileDataBase.storeDataSource"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nxsconfigserver.FileDataBase.FileDataBase.storeDataSource" title="Link to this definition">¶</a></dt>
+<dd><p>stores the given datasource</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>name</strong> (<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>) – name of the datasource to store</p></li>
+<li><p><strong>xml</strong> (<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>) – datasource tree</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="nxsconfigserver.FileDataBase.FileDataBase.storeSelection">
+<span class="sig-name descname"><span class="pre">storeSelection</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">selection</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/nxsconfigserver/FileDataBase.html#FileDataBase.storeSelection"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nxsconfigserver.FileDataBase.FileDataBase.storeSelection" title="Link to this definition">¶</a></dt>
+<dd><p>stores the given selection</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>name</strong> (<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>) – name of the selection to store</p></li>
+<li><p><strong>selection</strong> (<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>) – selection tree</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="nxsconfigserver.FileDataBase.FileDataBase.unsetMandatory">
+<span class="sig-name descname"><span class="pre">unsetMandatory</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/nxsconfigserver/FileDataBase.html#FileDataBase.unsetMandatory"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nxsconfigserver.FileDataBase.FileDataBase.unsetMandatory" title="Link to this definition">¶</a></dt>
+<dd><p>sets components as not mandatory</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>name</strong> (<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>) – name of the component to delete</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="nxsconfigserver.FileDataBase.FileDataBase.version">
+<span class="sig-name descname"><span class="pre">version</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/nxsconfigserver/FileDataBase.html#FileDataBase.version"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nxsconfigserver.FileDataBase.FileDataBase.version" title="Link to this definition">¶</a></dt>
+<dd><p>provides DB configuration version</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>DB configuration version</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="nxsconfigserver.FileDataBase.KINDS">
+<span class="sig-name descname"><span class="pre">KINDS</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'components':</span> <span class="pre">('components',</span> <span class="pre">'.xml'),</span> <span class="pre">'datasources':</span> <span class="pre">('datasources',</span> <span class="pre">'.ds.xml'),</span> <span class="pre">'selections':</span> <span class="pre">('selections',</span> <span class="pre">'.json')}</span></em><a class="headerlink" href="#nxsconfigserver.FileDataBase.KINDS" title="Link to this definition">¶</a></dt>
+<dd><p>(<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#dict" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dict</span></code></a> &lt;<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>, (<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>)&gt;) record kinds: subdirectory and file suffix</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="nxsconfigserver.FileDataBase.MAXNAME">
+<span class="sig-name descname"><span class="pre">MAXNAME</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">200</span></em><a class="headerlink" href="#nxsconfigserver.FileDataBase.MAXNAME" title="Link to this definition">¶</a></dt>
+<dd><p>(<a class="reference external" href="https://docs.python.org/3.5/library/functions.html#int" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">int</span></code></a>) maximal length of the encoded names in the file names</p>
+</dd></dl>
+
+</section>
 <section id="module-nxsconfigserver.MYSQLDataBase">
 <span id="nxsconfigserver-mysqldatabase-module"></span><h2>nxsconfigserver.MYSQLDataBase module<a class="headerlink" href="#module-nxsconfigserver.MYSQLDataBase" title="Link to this heading">¶</a></h2>
 <p>Providesthe access to MYSQL database with NDTS configuration files</p>
@@ -771,6 +1251,12 @@ i.e. dynamic components and writer configuration caches</p>
 <dd class="field-even"><p><strong>streams</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">StreamSet</span></code> or <a class="reference external" href="https://tango-controls.readthedocs.io/projects/pytango/en/stable/api/server_api/device.html#tango.LatestDeviceImpl" title="(in PyTango v10.3)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tango.LatestDeviceImpl</span></code></a>) – tango-like steamset class</p>
 </dd>
 </dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="nxsconfigserver.MYSQLDataBase.MYSQLDataBase.CHUNK">
+<span class="sig-name descname"><span class="pre">CHUNK</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">500</span></em><a class="headerlink" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.CHUNK" title="Link to this definition">¶</a></dt>
+<dd><p>(<a class="reference external" href="https://docs.python.org/3.5/library/functions.html#int" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">int</span></code></a>) maximal number of names in one query</p>
+</dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="nxsconfigserver.MYSQLDataBase.MYSQLDataBase.availableComponents">
 <span class="sig-name descname"><span class="pre">availableComponents</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/nxsconfigserver/MYSQLDataBase.html#MYSQLDataBase.availableComponents"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.availableComponents" title="Link to this definition">¶</a></dt>
@@ -853,6 +1339,24 @@ i.e. dynamic components and writer configuration caches</p>
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="nxsconfigserver.MYSQLDataBase.MYSQLDataBase.connectArgs">
+<em class="property"><span class="pre">classmethod</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">connectArgs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">args</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/nxsconfigserver/MYSQLDataBase.html#MYSQLDataBase.connectArgs"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.connectArgs" title="Link to this definition">¶</a></dt>
+<dd><p>the arguments of MySQLdb connect, i.e. without an empty directory
+of FileDataBase, e.g. of a template</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>args</strong> (<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#dict" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dict</span></code></a> &lt;<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>, any&gt;) – connect arguments, i.e. JSONSettings</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>arguments of MySQLdb connect</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#dict" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dict</span></code></a> &lt;<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>, any&gt;</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="nxsconfigserver.MYSQLDataBase.MYSQLDataBase.dataSources">
 <span class="sig-name descname"><span class="pre">dataSources</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">names</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/nxsconfigserver/MYSQLDataBase.html#MYSQLDataBase.dataSources"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.dataSources" title="Link to this definition">¶</a></dt>
 <dd><p>fetches the required datasources</p>
@@ -898,6 +1402,23 @@ i.e. dynamic components and writer configuration caches</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>name</strong> (<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>) – name of the selection to delete</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="nxsconfigserver.MYSQLDataBase.MYSQLDataBase.existingDataSources">
+<span class="sig-name descname"><span class="pre">existingDataSources</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">names</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/nxsconfigserver/MYSQLDataBase.html#MYSQLDataBase.existingDataSources"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.existingDataSources" title="Link to this definition">¶</a></dt>
+<dd><p>fetches the existing datasources of the given ones</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>names</strong> (<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#list" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">list</span></code></a> &lt;<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>&gt;) – list of datasource names</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>dictionary of the existing datasources: name, xml</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#dict" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dict</span></code></a> &lt;<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>&gt;</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1172,7 +1693,8 @@ does not change the configuration revision.</p>
 <p>NXSConfigServer Class Description:</p>
 <dl class="field-list simple">
 <dt class="field-odd">Brief<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Configuration Server based on MySQL database.
+<dd class="field-odd"><p>Configuration Server based on MySQL database
+or on a configuration directory.
 Device States Description:
 DevState.OPEN -     Open connection to the database,
 DevState.ON -       Server is ON,
@@ -2414,7 +2936,7 @@ from the mandatory components</p>
 <p>NXSConfigServerClass Constructor</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="nxsconfigserver.NXSConfigServer.NXSConfigServerClass.attr_list">
-<span class="sig-name descname"><span class="pre">attr_list</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'CanFailDataSources':</span> <span class="pre">[[tango._tango.CmdArgType.DevString,</span> <span class="pre">tango._tango.AttrDataFormat.SCALAR,</span> <span class="pre">tango._tango.AttrWriteType.READ_WRITE],</span> <span class="pre">{'description':</span> <span class="pre">'JSON</span> <span class="pre">list</span> <span class="pre">of</span> <span class="pre">datasources</span> <span class="pre">to</span> <span class="pre">be</span> <span class="pre">switched</span> <span class="pre">into</span> <span class="pre">CanFail</span> <span class="pre">mode</span> <span class="pre">during</span> <span class="pre">creating</span> <span class="pre">configuration</span> <span class="pre">process',</span> <span class="pre">'label':</span> <span class="pre">'Datasources</span> <span class="pre">to</span> <span class="pre">be</span> <span class="pre">switched</span> <span class="pre">into</span> <span class="pre">CanFail</span> <span class="pre">Mode'}],</span> <span class="pre">'ExtraLinkDataSources':</span> <span class="pre">[[tango._tango.CmdArgType.DevString,</span> <span class="pre">tango._tango.AttrDataFormat.SCALAR,</span> <span class="pre">tango._tango.AttrWriteType.READ_WRITE],</span> <span class="pre">{'description':</span> <span class="pre">'JSON</span> <span class="pre">list</span> <span class="pre">of</span> <span class="pre">datasourcesto</span> <span class="pre">which</span> <span class="pre">extra</span> <span class="pre">links</span> <span class="pre">will</span> <span class="pre">be</span> <span class="pre">added',</span> <span class="pre">'label':</span> <span class="pre">'Datasources</span> <span class="pre">to</span> <span class="pre">which</span> <span class="pre">extra</span> <span class="pre">links</span> <span class="pre">will</span> <span class="pre">be</span> <span class="pre">added'}],</span> <span class="pre">'JSONSettings':</span> <span class="pre">[[tango._tango.CmdArgType.DevString,</span> <span class="pre">tango._tango.AttrDataFormat.SCALAR,</span> <span class="pre">tango._tango.AttrWriteType.READ_WRITE],</span> <span class="pre">{'Display</span> <span class="pre">level':</span> <span class="pre">tango._tango.DispLevel.EXPERT,</span> <span class="pre">'Memorized':</span> <span class="pre">'true',</span> <span class="pre">'description':</span> <span class="pre">'The</span> <span class="pre">JSON</span> <span class="pre">string</span> <span class="pre">with</span> <span class="pre">parameters</span> <span class="pre">of</span> <span class="pre">MySQLdb.connect(...).',</span> <span class="pre">'label':</span> <span class="pre">'Arguments</span> <span class="pre">of</span> <span class="pre">MySQLdb.connect(...)'}],</span> <span class="pre">'LinkDataSources':</span> <span class="pre">[[tango._tango.CmdArgType.DevString,</span> <span class="pre">tango._tango.AttrDataFormat.SCALAR,</span> <span class="pre">tango._tango.AttrWriteType.READ_WRITE],</span> <span class="pre">{'description':</span> <span class="pre">'JSON</span> <span class="pre">list</span> <span class="pre">of</span> <span class="pre">datasourcesto</span> <span class="pre">which</span> <span class="pre">links</span> <span class="pre">will</span> <span class="pre">be</span> <span class="pre">added',</span> <span class="pre">'label':</span> <span class="pre">'Datasources</span> <span class="pre">to</span> <span class="pre">which</span> <span class="pre">links</span> <span class="pre">will</span> <span class="pre">be</span> <span class="pre">added'}],</span> <span class="pre">'STEPDataSources':</span> <span class="pre">[[tango._tango.CmdArgType.DevString,</span> <span class="pre">tango._tango.AttrDataFormat.SCALAR,</span> <span class="pre">tango._tango.AttrWriteType.READ_WRITE],</span> <span class="pre">{'description':</span> <span class="pre">'JSON</span> <span class="pre">list</span> <span class="pre">of</span> <span class="pre">datasources</span> <span class="pre">to</span> <span class="pre">be</span> <span class="pre">switched</span> <span class="pre">into</span> <span class="pre">STEP</span> <span class="pre">mode</span> <span class="pre">during</span> <span class="pre">creating</span> <span class="pre">configuration</span> <span class="pre">process',</span> <span class="pre">'label':</span> <span class="pre">'Datasources</span> <span class="pre">to</span> <span class="pre">be</span> <span class="pre">switched</span> <span class="pre">into</span> <span class="pre">STEP</span> <span class="pre">Mode'}],</span> <span class="pre">'Selection':</span> <span class="pre">[[tango._tango.CmdArgType.DevString,</span> <span class="pre">tango._tango.AttrDataFormat.SCALAR,</span> <span class="pre">tango._tango.AttrWriteType.READ_WRITE],</span> <span class="pre">{'Display</span> <span class="pre">level':</span> <span class="pre">tango._tango.DispLevel.EXPERT,</span> <span class="pre">'description':</span> <span class="pre">'It</span> <span class="pre">allows</span> <span class="pre">to</span> <span class="pre">pass</span> <span class="pre">JSON</span> <span class="pre">strings</span> <span class="pre">into</span> <span class="pre">database</span> <span class="pre">during</span> <span class="pre">performing</span> <span class="pre">StoreSelection.',</span> <span class="pre">'label':</span> <span class="pre">'Selected</span> <span class="pre">Component'}],</span> <span class="pre">'Variables':</span> <span class="pre">[[tango._tango.CmdArgType.DevString,</span> <span class="pre">tango._tango.AttrDataFormat.SCALAR,</span> <span class="pre">tango._tango.AttrWriteType.READ_WRITE],</span> <span class="pre">{'description':</span> <span class="pre">'The</span> <span class="pre">JSON</span> <span class="pre">string</span> <span class="pre">with</span> <span class="pre">XML</span> <span class="pre">configuration</span> <span class="pre">variables',</span> <span class="pre">'label':</span> <span class="pre">'XML</span> <span class="pre">Configuration</span> <span class="pre">Variables'}],</span> <span class="pre">'Version':</span> <span class="pre">[[tango._tango.CmdArgType.DevString,</span> <span class="pre">tango._tango.AttrDataFormat.SCALAR,</span> <span class="pre">tango._tango.AttrWriteType.READ],</span> <span class="pre">{'description':</span> <span class="pre">'Configuration</span> <span class="pre">version',</span> <span class="pre">'label':</span> <span class="pre">'Configuration</span> <span class="pre">Version'}],</span> <span class="pre">'XMLCache':</span> <span class="pre">[[tango._tango.CmdArgType.DevString,</span> <span class="pre">tango._tango.AttrDataFormat.SCALAR,</span> <span class="pre">tango._tango.AttrWriteType.READ],</span> <span class="pre">{'Display</span> <span class="pre">level':</span> <span class="pre">tango._tango.DispLevel.EXPERT,</span> <span class="pre">'description':</span> <span class="pre">'XML</span> <span class="pre">for</span> <span class="pre">merged</span> <span class="pre">components</span> <span class="pre">without</span> <span class="pre">applied</span> <span class="pre">variables</span> <span class="pre">',</span> <span class="pre">'label':</span> <span class="pre">'XML</span> <span class="pre">for</span> <span class="pre">merged</span> <span class="pre">components'}],</span> <span class="pre">'XMLString':</span> <span class="pre">[[tango._tango.CmdArgType.DevString,</span> <span class="pre">tango._tango.AttrDataFormat.SCALAR,</span> <span class="pre">tango._tango.AttrWriteType.READ_WRITE],</span> <span class="pre">{'Display</span> <span class="pre">level':</span> <span class="pre">tango._tango.DispLevel.EXPERT,</span> <span class="pre">'description':</span> <span class="pre">'It</span> <span class="pre">allows</span> <span class="pre">to</span> <span class="pre">pass</span> <span class="pre">XML</span> <span class="pre">strings</span> <span class="pre">into</span> <span class="pre">database</span> <span class="pre">during</span> <span class="pre">performing</span> <span class="pre">StoreComponent</span> <span class="pre">and</span> <span class="pre">StoreDataSource.\nMoreover,</span> <span class="pre">after</span> <span class="pre">performing</span> <span class="pre">CreateConfiguration</span> <span class="pre">it</span> <span class="pre">contains</span> <span class="pre">the</span> <span class="pre">resulting</span> <span class="pre">XML</span> <span class="pre">configuration.',</span> <span class="pre">'label':</span> <span class="pre">'XML</span> <span class="pre">Configuration'}]}</span></em><a class="headerlink" href="#nxsconfigserver.NXSConfigServer.NXSConfigServerClass.attr_list" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">attr_list</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'CanFailDataSources':</span> <span class="pre">[[tango._tango.CmdArgType.DevString,</span> <span class="pre">tango._tango.AttrDataFormat.SCALAR,</span> <span class="pre">tango._tango.AttrWriteType.READ_WRITE],</span> <span class="pre">{'description':</span> <span class="pre">'JSON</span> <span class="pre">list</span> <span class="pre">of</span> <span class="pre">datasources</span> <span class="pre">to</span> <span class="pre">be</span> <span class="pre">switched</span> <span class="pre">into</span> <span class="pre">CanFail</span> <span class="pre">mode</span> <span class="pre">during</span> <span class="pre">creating</span> <span class="pre">configuration</span> <span class="pre">process',</span> <span class="pre">'label':</span> <span class="pre">'Datasources</span> <span class="pre">to</span> <span class="pre">be</span> <span class="pre">switched</span> <span class="pre">into</span> <span class="pre">CanFail</span> <span class="pre">Mode'}],</span> <span class="pre">'ExtraLinkDataSources':</span> <span class="pre">[[tango._tango.CmdArgType.DevString,</span> <span class="pre">tango._tango.AttrDataFormat.SCALAR,</span> <span class="pre">tango._tango.AttrWriteType.READ_WRITE],</span> <span class="pre">{'description':</span> <span class="pre">'JSON</span> <span class="pre">list</span> <span class="pre">of</span> <span class="pre">datasourcesto</span> <span class="pre">which</span> <span class="pre">extra</span> <span class="pre">links</span> <span class="pre">will</span> <span class="pre">be</span> <span class="pre">added',</span> <span class="pre">'label':</span> <span class="pre">'Datasources</span> <span class="pre">to</span> <span class="pre">which</span> <span class="pre">extra</span> <span class="pre">links</span> <span class="pre">will</span> <span class="pre">be</span> <span class="pre">added'}],</span> <span class="pre">'JSONSettings':</span> <span class="pre">[[tango._tango.CmdArgType.DevString,</span> <span class="pre">tango._tango.AttrDataFormat.SCALAR,</span> <span class="pre">tango._tango.AttrWriteType.READ_WRITE],</span> <span class="pre">{'Display</span> <span class="pre">level':</span> <span class="pre">tango._tango.DispLevel.EXPERT,</span> <span class="pre">'Memorized':</span> <span class="pre">'true',</span> <span class="pre">'description':</span> <span class="pre">'The</span> <span class="pre">JSON</span> <span class="pre">string</span> <span class="pre">with</span> <span class="pre">parameters</span> <span class="pre">of</span> <span class="pre">MySQLdb.connect(...),</span> <span class="pre">or</span> <span class="pre">with</span> <span class="pre">a</span> <span class="pre">directory,</span> <span class="pre">e.g.</span> <span class="pre">{&quot;directory&quot;:</span> <span class="pre">&quot;/var/lib/nxsconfigserver&quot;},</span> <span class="pre">of</span> <span class="pre">a</span> <span class="pre">configuration</span> <span class="pre">directory</span> <span class="pre">without</span> <span class="pre">MySQL.',</span> <span class="pre">'label':</span> <span class="pre">'Arguments</span> <span class="pre">of</span> <span class="pre">MySQLdb.connect(...)</span> <span class="pre">or</span> <span class="pre">directory'}],</span> <span class="pre">'LinkDataSources':</span> <span class="pre">[[tango._tango.CmdArgType.DevString,</span> <span class="pre">tango._tango.AttrDataFormat.SCALAR,</span> <span class="pre">tango._tango.AttrWriteType.READ_WRITE],</span> <span class="pre">{'description':</span> <span class="pre">'JSON</span> <span class="pre">list</span> <span class="pre">of</span> <span class="pre">datasourcesto</span> <span class="pre">which</span> <span class="pre">links</span> <span class="pre">will</span> <span class="pre">be</span> <span class="pre">added',</span> <span class="pre">'label':</span> <span class="pre">'Datasources</span> <span class="pre">to</span> <span class="pre">which</span> <span class="pre">links</span> <span class="pre">will</span> <span class="pre">be</span> <span class="pre">added'}],</span> <span class="pre">'STEPDataSources':</span> <span class="pre">[[tango._tango.CmdArgType.DevString,</span> <span class="pre">tango._tango.AttrDataFormat.SCALAR,</span> <span class="pre">tango._tango.AttrWriteType.READ_WRITE],</span> <span class="pre">{'description':</span> <span class="pre">'JSON</span> <span class="pre">list</span> <span class="pre">of</span> <span class="pre">datasources</span> <span class="pre">to</span> <span class="pre">be</span> <span class="pre">switched</span> <span class="pre">into</span> <span class="pre">STEP</span> <span class="pre">mode</span> <span class="pre">during</span> <span class="pre">creating</span> <span class="pre">configuration</span> <span class="pre">process',</span> <span class="pre">'label':</span> <span class="pre">'Datasources</span> <span class="pre">to</span> <span class="pre">be</span> <span class="pre">switched</span> <span class="pre">into</span> <span class="pre">STEP</span> <span class="pre">Mode'}],</span> <span class="pre">'Selection':</span> <span class="pre">[[tango._tango.CmdArgType.DevString,</span> <span class="pre">tango._tango.AttrDataFormat.SCALAR,</span> <span class="pre">tango._tango.AttrWriteType.READ_WRITE],</span> <span class="pre">{'Display</span> <span class="pre">level':</span> <span class="pre">tango._tango.DispLevel.EXPERT,</span> <span class="pre">'description':</span> <span class="pre">'It</span> <span class="pre">allows</span> <span class="pre">to</span> <span class="pre">pass</span> <span class="pre">JSON</span> <span class="pre">strings</span> <span class="pre">into</span> <span class="pre">database</span> <span class="pre">during</span> <span class="pre">performing</span> <span class="pre">StoreSelection.',</span> <span class="pre">'label':</span> <span class="pre">'Selected</span> <span class="pre">Component'}],</span> <span class="pre">'Variables':</span> <span class="pre">[[tango._tango.CmdArgType.DevString,</span> <span class="pre">tango._tango.AttrDataFormat.SCALAR,</span> <span class="pre">tango._tango.AttrWriteType.READ_WRITE],</span> <span class="pre">{'description':</span> <span class="pre">'The</span> <span class="pre">JSON</span> <span class="pre">string</span> <span class="pre">with</span> <span class="pre">XML</span> <span class="pre">configuration</span> <span class="pre">variables',</span> <span class="pre">'label':</span> <span class="pre">'XML</span> <span class="pre">Configuration</span> <span class="pre">Variables'}],</span> <span class="pre">'Version':</span> <span class="pre">[[tango._tango.CmdArgType.DevString,</span> <span class="pre">tango._tango.AttrDataFormat.SCALAR,</span> <span class="pre">tango._tango.AttrWriteType.READ],</span> <span class="pre">{'description':</span> <span class="pre">'Configuration</span> <span class="pre">version',</span> <span class="pre">'label':</span> <span class="pre">'Configuration</span> <span class="pre">Version'}],</span> <span class="pre">'XMLCache':</span> <span class="pre">[[tango._tango.CmdArgType.DevString,</span> <span class="pre">tango._tango.AttrDataFormat.SCALAR,</span> <span class="pre">tango._tango.AttrWriteType.READ],</span> <span class="pre">{'Display</span> <span class="pre">level':</span> <span class="pre">tango._tango.DispLevel.EXPERT,</span> <span class="pre">'description':</span> <span class="pre">'XML</span> <span class="pre">for</span> <span class="pre">merged</span> <span class="pre">components</span> <span class="pre">without</span> <span class="pre">applied</span> <span class="pre">variables</span> <span class="pre">',</span> <span class="pre">'label':</span> <span class="pre">'XML</span> <span class="pre">for</span> <span class="pre">merged</span> <span class="pre">components'}],</span> <span class="pre">'XMLString':</span> <span class="pre">[[tango._tango.CmdArgType.DevString,</span> <span class="pre">tango._tango.AttrDataFormat.SCALAR,</span> <span class="pre">tango._tango.AttrWriteType.READ_WRITE],</span> <span class="pre">{'Display</span> <span class="pre">level':</span> <span class="pre">tango._tango.DispLevel.EXPERT,</span> <span class="pre">'description':</span> <span class="pre">'It</span> <span class="pre">allows</span> <span class="pre">to</span> <span class="pre">pass</span> <span class="pre">XML</span> <span class="pre">strings</span> <span class="pre">into</span> <span class="pre">database</span> <span class="pre">during</span> <span class="pre">performing</span> <span class="pre">StoreComponent</span> <span class="pre">and</span> <span class="pre">StoreDataSource.\nMoreover,</span> <span class="pre">after</span> <span class="pre">performing</span> <span class="pre">CreateConfiguration</span> <span class="pre">it</span> <span class="pre">contains</span> <span class="pre">the</span> <span class="pre">resulting</span> <span class="pre">XML</span> <span class="pre">configuration.',</span> <span class="pre">'label':</span> <span class="pre">'XML</span> <span class="pre">Configuration'}]}</span></em><a class="headerlink" href="#nxsconfigserver.NXSConfigServer.NXSConfigServerClass.attr_list" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
@@ -2563,6 +3085,51 @@ when log stream does not exist</p></li>
 <section id="module-nxsconfigserver.XMLConfigurator">
 <span id="nxsconfigserver-xmlconfigurator-module"></span><h2>nxsconfigserver.XMLConfigurator module<a class="headerlink" href="#module-nxsconfigserver.XMLConfigurator" title="Link to this heading">¶</a></h2>
 <p>Provides the access to a database with NDTS configuration files</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="nxsconfigserver.XMLConfigurator.NotConnectedDataBase">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">NotConnectedDataBase</span></span><a class="reference internal" href="_modules/nxsconfigserver/XMLConfigurator.html#NotConnectedDataBase"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nxsconfigserver.XMLConfigurator.NotConnectedDataBase" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3.5/library/functions.html#object" title="(in Python v3.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>database after a failed open: every request is an error, apart
+from the version, None as of an unconnected MYSQLDataBase</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="nxsconfigserver.XMLConfigurator.NotConnectedDataBase.close">
+<span class="sig-name descname"><span class="pre">close</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/nxsconfigserver/XMLConfigurator.html#NotConnectedDataBase.close"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nxsconfigserver.XMLConfigurator.NotConnectedDataBase.close" title="Link to this definition">¶</a></dt>
+<dd><p>closes database connection</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="nxsconfigserver.XMLConfigurator.NotConnectedDataBase.isInternal">
+<em class="property"><span class="pre">classmethod</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">isInternal</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/nxsconfigserver/XMLConfigurator.html#NotConnectedDataBase.isInternal"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nxsconfigserver.XMLConfigurator.NotConnectedDataBase.isInternal" title="Link to this definition">¶</a></dt>
+<dd><p>checks if the component is an internal component</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>name</strong> (<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>) – component name</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>if the component is internal</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3.5/library/functions.html#bool" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bool</span></code></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="nxsconfigserver.XMLConfigurator.NotConnectedDataBase.version">
+<span class="sig-name descname"><span class="pre">version</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/nxsconfigserver/XMLConfigurator.html#NotConnectedDataBase.version"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nxsconfigserver.XMLConfigurator.NotConnectedDataBase.version" title="Link to this definition">¶</a></dt>
+<dd><p>provides DB configuration version</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">NoneType</span></code></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
 <dl class="py class">
 <dt class="sig sig-object py" id="nxsconfigserver.XMLConfigurator.XMLConfigurator">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">XMLConfigurator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">server</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/nxsconfigserver/XMLConfigurator.html#XMLConfigurator"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nxsconfigserver.XMLConfigurator.XMLConfigurator" title="Link to this definition">¶</a></dt>
@@ -2908,7 +3475,12 @@ when log stream does not exist</p></li>
 <dd><p>opens database connection</p>
 <dl class="field-list simple">
 <dt class="field-odd">Brief<span class="colon">:</span></dt>
-<dd class="field-odd"><p>It opens connection to the give database by JSON string</p>
+<dd class="field-odd"><p>It opens connection to the give database by JSON string:
+the MySQL database of MySQLdb connect arguments, e.g.
+{“database”: “nxsconfig”, “read_default_file”: “/etc/my.cnf”},
+or with a “directory”, e.g. {“directory”:
+“/var/lib/nxsconfigserver”}, the configuration directory
+(FileDataBase), without MySQL</p>
 </dd>
 </dl>
 </dd></dl>

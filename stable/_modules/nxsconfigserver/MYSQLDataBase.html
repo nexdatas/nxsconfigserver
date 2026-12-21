@@ -4,10 +4,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>nxsconfigserver.MYSQLDataBase &#8212; nxsconfigserver 2.28.0 documentation</title>
+    <title>nxsconfigserver.MYSQLDataBase &#8212; nxsconfigserver 2.29.0 documentation</title>
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=fa44fd50" />
     <link rel="stylesheet" type="text/css" href="../../_static/bootstrap-sphinx.css?v=4468db6d" />
-    <script src="../../_static/documentation_options.js?v=68901052"></script>
+    <script src="../../_static/documentation_options.js?v=19455a0b"></script>
     <script src="../../_static/doctools.js?v=9bcbadda"></script>
     <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
@@ -34,7 +34,7 @@
         </button>
         <a class="navbar-brand" href="../../index.html">
           nxsconfigserver</a>
-        <span class="navbar-text navbar-version pull-left"><b>2.28</b></span>
+        <span class="navbar-text navbar-version pull-left"><b>2.29</b></span>
       </div>
 
         <div class="collapse navbar-collapse nav-collapse">
@@ -54,6 +54,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../nxsconfigserver.html#submodules">Submodules</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../nxsconfigserver.html#module-nxsconfigserver.ComponentParser">nxsconfigserver.ComponentParser module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../nxsconfigserver.html#module-nxsconfigserver.Errors">nxsconfigserver.Errors module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../nxsconfigserver.html#module-nxsconfigserver.FileDataBase">nxsconfigserver.FileDataBase module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../nxsconfigserver.html#module-nxsconfigserver.MYSQLDataBase">nxsconfigserver.MYSQLDataBase module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../nxsconfigserver.html#module-nxsconfigserver.Merger">nxsconfigserver.Merger module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../nxsconfigserver.html#module-nxsconfigserver.NXSConfigServer">nxsconfigserver.NXSConfigServer module</a></li>
@@ -112,6 +113,7 @@
       <li><a class="reference external" href="../../index/../../latest/index.html">v:latest</a></li>
       <li><a class="reference external" href="../../index/../../stable/index.html">v:stable</a></li>
       
+      <li><a class="reference external" href="../../index/../../v2.29.0/index.html">v2.29.0</a></li>
       <li><a class="reference external" href="../../index/../../v2.28.0/index.html">v2.28.0</a></li>
       <li><a class="reference external" href="../../index/../../v2.27.1/index.html">v2.27.1</a></li>
       <li><a class="reference external" href="../../index/../../v2.26.0/index.html">v2.26.0</a></li>
@@ -153,8 +155,12 @@
 <span class="k">try</span><span class="p">:</span>
     <span class="kn">import</span> <span class="nn">MySQLdb</span>
 <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
-    <span class="kn">import</span> <span class="nn">pymysql</span> <span class="k">as</span> <span class="nn">MySQLdb</span>
-    <span class="n">MySQLdb</span><span class="o">.</span><span class="n">install_as_MySQLdb</span><span class="p">()</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="kn">import</span> <span class="nn">pymysql</span> <span class="k">as</span> <span class="nn">MySQLdb</span>
+        <span class="n">MySQLdb</span><span class="o">.</span><span class="n">install_as_MySQLdb</span><span class="p">()</span>
+    <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
+        <span class="c1"># e.g. only with a configuration directory, i.e. FileDataBase</span>
+        <span class="n">MySQLdb</span> <span class="o">=</span> <span class="kc">None</span>
 
 
 <span class="kn">from</span> <span class="nn">.Errors</span> <span class="kn">import</span> <span class="n">NonregisteredDBRecordError</span>
@@ -188,6 +194,21 @@
         <span class="c1">#: (:class:`StreamSet` or :class:`tango.LatestDeviceImpl`) stream set</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_streams</span> <span class="o">=</span> <span class="n">streams</span>
 
+<div class="viewcode-block" id="MYSQLDataBase.connectArgs">
+<a class="viewcode-back" href="../../nxsconfigserver.html#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.connectArgs">[docs]</a>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span> <span class="nf">connectArgs</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">args</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; the arguments of MySQLdb connect, i.e. without an empty directory</span>
+<span class="sd">        of FileDataBase, e.g. of a template</span>
+
+<span class="sd">        :param args: connect arguments, i.e. JSONSettings</span>
+<span class="sd">        :type args: :obj:`dict` &lt;:obj:`str`, any&gt;</span>
+<span class="sd">        :returns: arguments of MySQLdb connect</span>
+<span class="sd">        :rtype: :obj:`dict` &lt;:obj:`str`, any&gt;</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="p">(</span><span class="n">args</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="o">!=</span> <span class="s2">&quot;directory&quot;</span><span class="p">}</span></div>
+
+
 <div class="viewcode-block" id="MYSQLDataBase.connect">
 <a class="viewcode-back" href="../../nxsconfigserver.html#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.connect">[docs]</a>
     <span class="k">def</span> <span class="nf">connect</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">args</span><span class="p">):</span>
@@ -199,6 +220,10 @@
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_streams</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_streams</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
                 <span class="s2">&quot;MYSQLDataBase::connect() - connect: </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">args</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">MySQLdb</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span>
+                <span class="s2">&quot;MYSQLDataBase: neither MySQLdb nor pymysql is installed&quot;</span><span class="p">)</span>
+        <span class="n">args</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">connectArgs</span><span class="p">(</span><span class="n">args</span><span class="p">)</span>
         <span class="n">argstr</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">args</span><span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__argstr</span> <span class="o">==</span> <span class="n">argstr</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">__db</span><span class="o">.</span><span class="n">open</span><span class="p">:</span>
             <span class="k">try</span><span class="p">:</span>
@@ -335,28 +360,7 @@
 <span class="sd">        :returns: list of given components</span>
 <span class="sd">        :rtype: :obj:`list` &lt;:obj:`str`&gt;</span>
 <span class="sd">        &quot;&quot;&quot;</span>
-        <span class="n">argout</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__db</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">try</span><span class="p">:</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">__ping</span><span class="p">()</span>
-                <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">__db</span><span class="o">.</span><span class="n">open</span><span class="p">:</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__args</span><span class="p">)</span>
-                <span class="n">cursor</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__db</span><span class="o">.</span><span class="n">cursor</span><span class="p">()</span>
-                <span class="k">for</span> <span class="n">ar</span> <span class="ow">in</span> <span class="n">names</span><span class="p">:</span>
-                    <span class="n">cursor</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
-                        <span class="s2">&quot;select xml from components where name = &#39;</span><span class="si">%s</span><span class="s2">&#39;;&quot;</span>
-                        <span class="o">%</span> <span class="bp">self</span><span class="o">.</span><span class="n">__escape</span><span class="p">(</span><span class="n">ar</span><span class="p">))</span>
-                    <span class="n">data</span> <span class="o">=</span> <span class="n">cursor</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()</span>
-                    <span class="k">if</span> <span class="ow">not</span> <span class="n">data</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">data</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span>
-                        <span class="k">raise</span> <span class="n">NonregisteredDBRecordError</span><span class="p">(</span>
-                            <span class="s2">&quot;Component </span><span class="si">%s</span><span class="s2"> not registered in the database&quot;</span> <span class="o">%</span> <span class="n">ar</span><span class="p">)</span>
-                    <span class="n">argout</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
-                <span class="n">cursor</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
-            <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
-                <span class="k">if</span> <span class="n">cursor</span><span class="p">:</span>
-                    <span class="n">cursor</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
-                <span class="k">raise</span>
-        <span class="k">return</span> <span class="n">argout</span></div>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__records</span><span class="p">(</span><span class="s2">&quot;components&quot;</span><span class="p">,</span> <span class="n">names</span><span class="p">,</span> <span class="s2">&quot;Component&quot;</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="MYSQLDataBase.selections">
@@ -371,6 +375,7 @@
 <span class="sd">        &quot;&quot;&quot;</span>
         <span class="n">argout</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__db</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">cursor</span> <span class="o">=</span> <span class="kc">None</span>
             <span class="k">try</span><span class="p">:</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">__ping</span><span class="p">()</span>
                 <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">__db</span><span class="o">.</span><span class="n">open</span><span class="p">:</span>
@@ -403,30 +408,107 @@
 <span class="sd">        :returns: list of given datasources</span>
 <span class="sd">        :rtype: :obj:`list` &lt;:obj:`str`&gt;</span>
 <span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__records</span><span class="p">(</span><span class="s2">&quot;datasources&quot;</span><span class="p">,</span> <span class="n">names</span><span class="p">,</span> <span class="s2">&quot;DataSource&quot;</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="MYSQLDataBase.existingDataSources">
+<a class="viewcode-back" href="../../nxsconfigserver.html#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.existingDataSources">[docs]</a>
+    <span class="k">def</span> <span class="nf">existingDataSources</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">names</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; fetches the existing datasources of the given ones</span>
+
+<span class="sd">        :param names: list of datasource names</span>
+<span class="sd">        :type names: :obj:`list` &lt;:obj:`str`&gt;</span>
+<span class="sd">        :returns: dictionary of the existing datasources: name, xml</span>
+<span class="sd">        :rtype: :obj:`dict` &lt;:obj:`str`, :obj:`str`&gt;</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__records</span><span class="p">(</span><span class="s2">&quot;datasources&quot;</span><span class="p">,</span> <span class="n">names</span><span class="p">,</span> <span class="s2">&quot;DataSource&quot;</span><span class="p">,</span>
+                              <span class="n">existing</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
+
+
+    <span class="c1">#: (:obj:`int`) maximal number of names in one query</span>
+    <span class="n">CHUNK</span> <span class="o">=</span> <span class="mi">500</span>
+
+    <span class="k">def</span> <span class="nf">__records</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">table</span><span class="p">,</span> <span class="n">names</span><span class="p">,</span> <span class="n">label</span><span class="p">,</span> <span class="n">existing</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; fetches the xml of the given records with a query for many</span>
+<span class="sd">        names; a name which is not returned as it is, e.g. as the names are</span>
+<span class="sd">        compared case-insensitively, is fetched alone as before</span>
+
+<span class="sd">        :param table: table name, i.e. components or datasources</span>
+<span class="sd">        :type table: :obj:`str`</span>
+<span class="sd">        :param names: list of record names</span>
+<span class="sd">        :type names: :obj:`list` &lt;:obj:`str`&gt;</span>
+<span class="sd">        :param label: record label of the error message</span>
+<span class="sd">        :type label: :obj:`str`</span>
+<span class="sd">        :param existing: a dictionary of the existing records, without</span>
+<span class="sd">                         errors of the missing ones</span>
+<span class="sd">        :type existing: :obj:`bool`</span>
+<span class="sd">        :returns: list of the xml of the records, in the order of names,</span>
+<span class="sd">                  or with existing the dictionary of the existing ones:</span>
+<span class="sd">                  name, xml</span>
+<span class="sd">        :rtype: :obj:`list` &lt;:obj:`str`&gt; or</span>
+<span class="sd">                :obj:`dict` &lt;:obj:`str`, :obj:`str`&gt;</span>
+<span class="sd">        &quot;&quot;&quot;</span>
         <span class="n">argout</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">found</span> <span class="o">=</span> <span class="p">{}</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__db</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">cursor</span> <span class="o">=</span> <span class="kc">None</span>
             <span class="k">try</span><span class="p">:</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">__ping</span><span class="p">()</span>
                 <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">__db</span><span class="o">.</span><span class="n">open</span><span class="p">:</span>
                     <span class="bp">self</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__args</span><span class="p">)</span>
                 <span class="n">cursor</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__db</span><span class="o">.</span><span class="n">cursor</span><span class="p">()</span>
-                <span class="k">for</span> <span class="n">ar</span> <span class="ow">in</span> <span class="n">names</span><span class="p">:</span>
+                <span class="n">unique</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">names</span><span class="p">))</span>
+                <span class="c1"># names fetched alone as before, as the query may have</span>
+                <span class="c1"># returned their records with another spelling, e.g. as</span>
+                <span class="c1"># the names are compared case-insensitively</span>
+                <span class="n">alone</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+                <span class="c1"># the found names as compared by the database, roughly</span>
+                <span class="n">keys</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+                <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">unique</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">CHUNK</span><span class="p">):</span>
+                    <span class="n">chunk</span> <span class="o">=</span> <span class="n">unique</span><span class="p">[</span><span class="n">i</span><span class="p">:</span><span class="n">i</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">CHUNK</span><span class="p">]</span>
+                    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">chunk</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+                        <span class="n">alone</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">chunk</span><span class="p">)</span>
+                        <span class="k">continue</span>
                     <span class="n">cursor</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
-                        <span class="s2">&quot;select xml from datasources where name = &#39;</span><span class="si">%s</span><span class="s2">&#39;;&quot;</span>
-                        <span class="o">%</span> <span class="bp">self</span><span class="o">.</span><span class="n">__escape</span><span class="p">(</span><span class="n">ar</span><span class="p">))</span>
-                    <span class="n">data</span> <span class="o">=</span> <span class="n">cursor</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()</span>
-                    <span class="k">if</span> <span class="ow">not</span> <span class="n">data</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">data</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span>
+                        <span class="s2">&quot;select name, xml from </span><span class="si">%s</span><span class="s2"> where name in (</span><span class="si">%s</span><span class="s2">);&quot;</span>
+                        <span class="o">%</span> <span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="s2">&quot;, &quot;</span><span class="o">.</span><span class="n">join</span><span class="p">([</span><span class="s2">&quot;</span><span class="si">%s</span><span class="s2">&quot;</span><span class="p">]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">chunk</span><span class="p">))),</span> <span class="n">chunk</span><span class="p">)</span>
+                    <span class="n">inchunk</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">chunk</span><span class="p">)</span>
+                    <span class="n">other</span> <span class="o">=</span> <span class="kc">False</span>
+                    <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">cursor</span><span class="o">.</span><span class="n">fetchall</span><span class="p">():</span>
+                        <span class="k">if</span> <span class="n">row</span> <span class="ow">and</span> <span class="n">row</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">in</span> <span class="n">inchunk</span><span class="p">:</span>
+                            <span class="n">found</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+                            <span class="n">keys</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">rstrip</span><span class="p">())</span>
+                        <span class="k">elif</span> <span class="n">row</span><span class="p">:</span>
+                            <span class="n">other</span> <span class="o">=</span> <span class="kc">True</span>
+                    <span class="k">for</span> <span class="n">nm</span> <span class="ow">in</span> <span class="n">chunk</span><span class="p">:</span>
+                        <span class="k">if</span> <span class="n">nm</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">found</span> <span class="ow">and</span> <span class="p">(</span>
+                                <span class="n">other</span> <span class="ow">or</span> <span class="n">nm</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">rstrip</span><span class="p">()</span> <span class="ow">in</span> <span class="n">keys</span><span class="p">):</span>
+                            <span class="n">alone</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">nm</span><span class="p">)</span>
+                <span class="n">tried</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+                <span class="k">for</span> <span class="n">ar</span> <span class="ow">in</span> <span class="n">names</span><span class="p">:</span>
+                    <span class="k">if</span> <span class="n">ar</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">found</span> <span class="ow">and</span> <span class="n">ar</span> <span class="ow">in</span> <span class="n">alone</span> <span class="ow">and</span> <span class="n">ar</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">tried</span><span class="p">:</span>
+                        <span class="c1"># once, also a missing one asked many times</span>
+                        <span class="n">tried</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">ar</span><span class="p">)</span>
+                        <span class="n">cursor</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
+                            <span class="s2">&quot;select xml from </span><span class="si">%s</span><span class="s2"> where name = </span><span class="si">%%</span><span class="s2">s;&quot;</span> <span class="o">%</span> <span class="n">table</span><span class="p">,</span>
+                            <span class="p">(</span><span class="n">ar</span><span class="p">,))</span>
+                        <span class="n">data</span> <span class="o">=</span> <span class="n">cursor</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()</span>
+                        <span class="n">found</span><span class="p">[</span><span class="n">ar</span><span class="p">]</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">data</span> <span class="k">else</span> <span class="kc">None</span>
+                    <span class="k">if</span> <span class="ow">not</span> <span class="n">found</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">ar</span><span class="p">)</span> <span class="ow">and</span> <span class="n">existing</span><span class="p">:</span>
+                        <span class="n">found</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">ar</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+                        <span class="k">continue</span>
+                    <span class="k">if</span> <span class="ow">not</span> <span class="n">found</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">ar</span><span class="p">):</span>
                         <span class="k">raise</span> <span class="n">NonregisteredDBRecordError</span><span class="p">(</span>
-                            <span class="s2">&quot;DataSource </span><span class="si">%s</span><span class="s2"> not registered in the database&quot;</span>
-                            <span class="o">%</span> <span class="n">ar</span><span class="p">)</span>
-                    <span class="n">argout</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+                            <span class="s2">&quot;</span><span class="si">%s</span><span class="s2"> </span><span class="si">%s</span><span class="s2"> not registered in the database&quot;</span>
+                            <span class="o">%</span> <span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="n">ar</span><span class="p">))</span>
+                    <span class="k">if</span> <span class="ow">not</span> <span class="n">existing</span><span class="p">:</span>
+                        <span class="n">argout</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">found</span><span class="p">[</span><span class="n">ar</span><span class="p">])</span>
                 <span class="n">cursor</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
             <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
                 <span class="k">if</span> <span class="n">cursor</span><span class="p">:</span>
                     <span class="n">cursor</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
                 <span class="k">raise</span>
-        <span class="k">return</span> <span class="n">argout</span></div>
-
+        <span class="k">return</span> <span class="n">found</span> <span class="k">if</span> <span class="n">existing</span> <span class="k">else</span> <span class="n">argout</span>
 
 <div class="viewcode-block" id="MYSQLDataBase.availableComponents">
 <a class="viewcode-back" href="../../nxsconfigserver.html#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.availableComponents">[docs]</a>
@@ -438,6 +520,7 @@
 <span class="sd">        &quot;&quot;&quot;</span>
         <span class="n">argout</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__db</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">cursor</span> <span class="o">=</span> <span class="kc">None</span>
             <span class="k">try</span><span class="p">:</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">__ping</span><span class="p">()</span>
                 <span class="n">cursor</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__db</span><span class="o">.</span><span class="n">cursor</span><span class="p">()</span>
@@ -463,6 +546,7 @@
 <span class="sd">        &quot;&quot;&quot;</span>
         <span class="n">argout</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__db</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">cursor</span> <span class="o">=</span> <span class="kc">None</span>
             <span class="k">try</span><span class="p">:</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">__ping</span><span class="p">()</span>
                 <span class="n">cursor</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__db</span><span class="o">.</span><span class="n">cursor</span><span class="p">()</span>
@@ -488,6 +572,7 @@
 <span class="sd">        &quot;&quot;&quot;</span>
         <span class="n">argout</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__db</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">cursor</span> <span class="o">=</span> <span class="kc">None</span>
             <span class="k">try</span><span class="p">:</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">__ping</span><span class="p">()</span>
                 <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">__db</span><span class="o">.</span><span class="n">open</span><span class="p">:</span>
@@ -515,6 +600,7 @@
 <span class="sd">        :type xml: :obj:`str`</span>
 <span class="sd">        &quot;&quot;&quot;</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__db</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">cursor</span> <span class="o">=</span> <span class="kc">None</span>
             <span class="k">try</span><span class="p">:</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">__ping</span><span class="p">()</span>
                 <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">__db</span><span class="o">.</span><span class="n">open</span><span class="p">:</span>
@@ -568,6 +654,7 @@
 <span class="sd">        :type xml: :obj:`str`</span>
 <span class="sd">        &quot;&quot;&quot;</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__db</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">cursor</span> <span class="o">=</span> <span class="kc">None</span>
             <span class="k">try</span><span class="p">:</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">__ping</span><span class="p">()</span>
                 <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">__db</span><span class="o">.</span><span class="n">open</span><span class="p">:</span>
@@ -619,6 +706,7 @@
 <span class="sd">        :type selection: :obj:`str`</span>
 <span class="sd">        &quot;&quot;&quot;</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__db</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">cursor</span> <span class="o">=</span> <span class="kc">None</span>
             <span class="k">try</span><span class="p">:</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">__ping</span><span class="p">()</span>
                 <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">__db</span><span class="o">.</span><span class="n">open</span><span class="p">:</span>
@@ -668,6 +756,7 @@
 <span class="sd">        :type name: :obj:`str`</span>
 <span class="sd">        &quot;&quot;&quot;</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__db</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">cursor</span> <span class="o">=</span> <span class="kc">None</span>
             <span class="k">try</span><span class="p">:</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">__ping</span><span class="p">()</span>
                 <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">__db</span><span class="o">.</span><span class="n">open</span><span class="p">:</span>
@@ -681,10 +770,13 @@
                     <span class="n">cursor</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
                         <span class="s2">&quot;delete from components where name = &#39;</span><span class="si">%s</span><span class="s2">&#39;;&quot;</span>
                         <span class="o">%</span> <span class="bp">self</span><span class="o">.</span><span class="n">__escape</span><span class="p">(</span><span class="n">name</span><span class="p">))</span>
-
+                    <span class="c1"># the revision in the same transaction</span>
+                    <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">isInternal</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+                        <span class="bp">self</span><span class="o">.</span><span class="n">__incRevision</span><span class="p">(</span><span class="n">cursor</span><span class="p">)</span>
                     <span class="bp">self</span><span class="o">.</span><span class="n">__db</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
-                <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">isInternal</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">__incRevision</span><span class="p">(</span><span class="n">cursor</span><span class="p">)</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="c1"># nothing changed for a missing one</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">__db</span><span class="o">.</span><span class="n">rollback</span><span class="p">()</span>
                 <span class="n">cursor</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
             <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">__db</span><span class="o">.</span><span class="n">rollback</span><span class="p">()</span>
@@ -706,6 +798,7 @@
 <span class="sd">        :type name: :obj:`str`</span>
 <span class="sd">        &quot;&quot;&quot;</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__db</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">cursor</span> <span class="o">=</span> <span class="kc">None</span>
             <span class="k">try</span><span class="p">:</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">__ping</span><span class="p">()</span>
                 <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">__db</span><span class="o">.</span><span class="n">open</span><span class="p">:</span>
@@ -743,6 +836,7 @@
 <span class="sd">        :type name: :obj:`str`</span>
 <span class="sd">        &quot;&quot;&quot;</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__db</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">cursor</span> <span class="o">=</span> <span class="kc">None</span>
             <span class="k">try</span><span class="p">:</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">__ping</span><span class="p">()</span>
                 <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">__db</span><span class="o">.</span><span class="n">open</span><span class="p">:</span>
@@ -756,8 +850,8 @@
                     <span class="n">cursor</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
                         <span class="s2">&quot;update components set mandatory = 1 where &quot;</span>
                         <span class="s2">&quot;name = &#39;</span><span class="si">%s</span><span class="s2">&#39;;&quot;</span> <span class="o">%</span> <span class="bp">self</span><span class="o">.</span><span class="n">__escape</span><span class="p">(</span><span class="n">name</span><span class="p">))</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">__db</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
                     <span class="bp">self</span><span class="o">.</span><span class="n">__incRevision</span><span class="p">(</span><span class="n">cursor</span><span class="p">)</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">__db</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
                 <span class="k">else</span><span class="p">:</span>
                     <span class="bp">self</span><span class="o">.</span><span class="n">__db</span><span class="o">.</span><span class="n">rollback</span><span class="p">()</span>
                 <span class="n">cursor</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
@@ -780,6 +874,7 @@
 <span class="sd">        :type name: :obj:`str`</span>
 <span class="sd">        &quot;&quot;&quot;</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__db</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">cursor</span> <span class="o">=</span> <span class="kc">None</span>
             <span class="k">try</span><span class="p">:</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">__ping</span><span class="p">()</span>
                 <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">__db</span><span class="o">.</span><span class="n">open</span><span class="p">:</span>
@@ -793,9 +888,8 @@
                     <span class="n">cursor</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
                         <span class="s2">&quot;update components set mandatory = 0 where &quot;</span>
                         <span class="s2">&quot;name = &#39;</span><span class="si">%s</span><span class="s2">&#39;;&quot;</span> <span class="o">%</span> <span class="bp">self</span><span class="o">.</span><span class="n">__escape</span><span class="p">(</span><span class="n">name</span><span class="p">))</span>
-
-                    <span class="bp">self</span><span class="o">.</span><span class="n">__db</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
                     <span class="bp">self</span><span class="o">.</span><span class="n">__incRevision</span><span class="p">(</span><span class="n">cursor</span><span class="p">)</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">__db</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
                 <span class="k">else</span><span class="p">:</span>
                     <span class="bp">self</span><span class="o">.</span><span class="n">__db</span><span class="o">.</span><span class="n">rollback</span><span class="p">()</span>
 
@@ -821,6 +915,7 @@
 <span class="sd">        &quot;&quot;&quot;</span>
         <span class="n">argout</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__db</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">cursor</span> <span class="o">=</span> <span class="kc">None</span>
             <span class="k">try</span><span class="p">:</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">__ping</span><span class="p">()</span>
                 <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">__db</span><span class="o">.</span><span class="n">open</span><span class="p">:</span>
@@ -848,6 +943,7 @@
 <span class="sd">        :type name: :obj:`str`</span>
 <span class="sd">        &quot;&quot;&quot;</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__db</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">cursor</span> <span class="o">=</span> <span class="kc">None</span>
             <span class="k">try</span><span class="p">:</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">__ping</span><span class="p">()</span>
                 <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">__db</span><span class="o">.</span><span class="n">open</span><span class="p">:</span>
@@ -861,9 +957,12 @@
                     <span class="n">cursor</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
                         <span class="s2">&quot;delete from datasources where name = &#39;</span><span class="si">%s</span><span class="s2">&#39;;&quot;</span>
                         <span class="o">%</span> <span class="bp">self</span><span class="o">.</span><span class="n">__escape</span><span class="p">(</span><span class="n">name</span><span class="p">))</span>
-
+                    <span class="c1"># the revision in the same transaction</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">__incRevision</span><span class="p">(</span><span class="n">cursor</span><span class="p">)</span>
                     <span class="bp">self</span><span class="o">.</span><span class="n">__db</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">__incRevision</span><span class="p">(</span><span class="n">cursor</span><span class="p">)</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="c1"># nothing changed for a missing one</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">__db</span><span class="o">.</span><span class="n">rollback</span><span class="p">()</span>
                 <span class="n">cursor</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
             <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">__db</span><span class="o">.</span><span class="n">rollback</span><span class="p">()</span>

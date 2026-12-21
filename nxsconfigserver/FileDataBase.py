@@ -33,8 +33,9 @@ and ``_-.~``, e.g. ``a/b`` as ``a%2Fb``, and a leading ``.`` as ``%2E``.
 The files are written atomically, i.e. into a temporary file renamed to
 the file, and the changes are serialized by a lock of
 ``<directory>/.lock``, so that a server and tools can use the directory
-at the same time. The directory has to be on a local filesystem: the locks
-of network filesystems are not reliable.
+at the same time. The directory has to be on a local, case-sensitive
+filesystem: the locks of network filesystems are not reliable, and names
+differing only in the letter case would use the same file.
 
 Files changed outside the server, e.g. by git or copied files of
 nxscreate, do not change the revision, so that the clients which cache by
@@ -122,6 +123,21 @@ class FileDataBase(object):
         :rtype: :obj:`bool`
         """
         return bool(name) and str(name).startswith(INTERNAL_PREFIXES)
+
+    @classmethod
+    def isSelected(cls, args):
+        """ if the connect arguments select a configuration directory, i.e.
+        with a directory or only with an empty one, which is an error of
+        connect, but not with MySQL arguments and an empty directory
+
+        :param args: connect arguments, i.e. JSONSettings
+        :type args: :obj:`dict` <:obj:`str`, any>
+        :returns: if FileDataBase is selected
+        :rtype: :obj:`bool`
+        """
+        if not isinstance(args, dict) or "directory" not in args:
+            return False
+        return bool(args["directory"]) or len(args) == 1
 
     @property
     def directory(self):
@@ -584,15 +600,30 @@ class FileDataBase(object):
                 % (self.__path("mandatory.json"), names))
         return names
 
+    def __isfile(self, kind, name):
+        """ if the record file exists, False for names of no file
+
+        :param kind: record kind, i.e. components, datasources or selections
+        :type kind: :obj:`str`
+        :param name: record name
+        :type name: :obj:`str`
+        :returns: if the record file exists
+        :rtype: :obj:`bool`
+        """
+        try:
+            return os.path.isfile(self.__file(kind, name))
+        except NonregisteredDBRecordError:
+            return False
+
     def __setMandatory(self, names):
         """ stores the mandatory components
 
         :param names: list of mandatory components
         :type names: :obj:`list` <:obj:`str`>
         """
-        # without stale names, e.g. of components removed outside the server
-        names = [nm for nm in set(names)
-                 if os.path.isfile(self.__file("components", nm))]
+        # without stale names, e.g. of components removed outside the server,
+        # or names of no file, e.g. empty ones of a file edited by hand
+        names = [nm for nm in set(names) if self.__isfile("components", nm)]
         self.__write(self.__path("mandatory.json"),
                      json.dumps(sorted(names), indent=1) + "\n")
 
@@ -607,10 +638,12 @@ class FileDataBase(object):
             # checked before any change
             mandatory = self.__mandatory()
             rev = None if self.isInternal(name) else self.__revision()
-            self.__remove(self.__file("components", name))
+            removed = self.__remove(self.__file("components", name))
+            # also a stale name of a component removed outside the server
             if name in mandatory:
                 self.__setMandatory([nm for nm in mandatory if nm != name])
-            if rev is not None:
+            # the records not changed for a missing one
+            if removed and rev is not None:
                 self.__incRevision(rev)
         if self._streams:
             self._streams.info("FileDataBase::deleteComponent() "
@@ -638,8 +671,9 @@ class FileDataBase(object):
         self.__connected()
         with self.__lock():
             rev = self.__revision()
-            self.__remove(self.__file("datasources", name))
-            self.__incRevision(rev)
+            # nothing changed for a missing one
+            if self.__remove(self.__file("datasources", name)):
+                self.__incRevision(rev)
         if self._streams:
             self._streams.info("FileDataBase::deleteDataSource() "
                                "- datasource %s" % name)

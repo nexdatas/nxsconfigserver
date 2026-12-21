@@ -178,6 +178,133 @@ class MYSQLDataBaseBatchTest(unittest.TestCase):
         self.assertEqual(db.existingDataSources(["ds1"]), {})
 
 
+class FakeDeleteConnection(object):
+    """ connection for deletions of missing records """
+
+    def __init__(self, args):
+        self.args = args
+        self.open = True
+        self.queries = []
+        self.commits = 0
+        self.rollbacks = 0
+
+    def ping(self, *args, **kwargs):
+        pass
+
+    def close(self):
+        self.open = False
+
+    def commit(self):
+        self.commits += 1
+
+    def rollback(self):
+        self.rollbacks += 1
+
+    def cursor(self):
+        conn = self
+
+        class Cursor(object):
+
+            def execute(self, query, params=()):
+                conn.queries.append(query)
+
+            def fetchone(self):
+                # select exists(...): missing
+                return (0,)
+
+            def close(self):
+                pass
+        return Cursor()
+
+
+class MYSQLDataBaseDeleteTest(unittest.TestCase):
+    """ deletions of missing records without a revision change """
+
+    def setUp(self):
+        self.orig_connect = dbmodule.MySQLdb.connect
+        self.conns = []
+
+        def connect(**args):
+            if args.get("database") == "typo":
+                raise RuntimeError("Unknown database 'typo'")
+            self.conns.append(FakeDeleteConnection(args))
+            return self.conns[-1]
+        dbmodule.MySQLdb.connect = connect
+
+    def tearDown(self):
+        dbmodule.MySQLdb.connect = self.orig_connect
+
+    def test_delete_missing(self):
+        db = MYSQLDataBase()
+        db.connect({"database": "nxsconfig"})
+        db.deleteComponent("nothere")
+        db.deleteDataSource("nothere")
+        conn = self.conns[-1]
+        self.assertEqual(conn.commits, 0)
+        self.assertEqual(conn.rollbacks, 2)
+        self.assertFalse([q for q in conn.queries
+                          if "revision" in q or "delete" in q])
+
+    def test_directory_argument(self):
+        # an empty directory of a template not passed to MySQLdb
+        db = MYSQLDataBase()
+        db.connect({"database": "nxsconfig", "directory": None})
+        self.assertEqual(self.conns[-1].args, {"database": "nxsconfig"})
+
+    def test_failed_open(self):
+        # not reconnected to the previous database, changes are errors
+        conf = XMLConfigurator()
+        conf.jsonsettings = '{"database": "nxsconfig", "directory": null}'
+        conf.open()
+        self.assertEqual(self.conns[-1].args, {"database": "nxsconfig"})
+        conf.jsonsettings = '{"database": "typo"}'
+        self.assertRaises(RuntimeError, conf.open)
+        conf.xmlstring = "<definition/>"
+        self.assertRaisesRegex(NonregisteredDBRecordError,
+                               "No database connected",
+                               conf.storeComponent, "cp1")
+        self.assertEqual(len(self.conns), 1)
+        self.assertFalse(self.conns[0].open)
+        # also the reads are errors, not empty
+        self.assertRaises(NonregisteredDBRecordError,
+                          conf.components, ["cp1"])
+        self.assertRaises(NonregisteredDBRecordError,
+                          conf.availableComponents)
+        self.assertRaises(NonregisteredDBRecordError,
+                          conf.createConfiguration, ["cp1"])
+        self.assertTrue(conf.version.endswith("<DB_NOT_CONNECTED>"),
+                        conf.version)
+        # and again
+        conf.jsonsettings = '{"database": "nxsconfig"}'
+        conf.open()
+        self.assertTrue(self.conns[-1].open)
+
+    def test_same_database_down(self):
+        # the MySQL database kept, reconnected by the ping of a request,
+        # also of settings differing only by an empty directory
+        conf = XMLConfigurator()
+        conf.jsonsettings = '{"database": "nxsconfig", "directory": null}'
+        conf.open()
+        conf.jsonsettings = '{"database": "nxsconfig"}'
+        down = [True]
+        orig = dbmodule.MySQLdb.connect
+
+        def connect(**args):
+            if down[0]:
+                raise RuntimeError("Can't connect to MySQL server")
+            return orig(**args)
+        dbmodule.MySQLdb.connect = connect
+
+        def gone(*args, **kwargs):
+            raise RuntimeError("MySQL server has gone away")
+        self.conns[-1].ping = gone
+        self.assertRaises(RuntimeError, conf.open)
+        down[0] = False
+        conf.deleteComponent("nothere")
+        self.assertEqual(len(self.conns), 2)
+        self.assertEqual(self.conns[-1].rollbacks, 1)
+
+
 class FakeDB(object):
     """ database of XMLConfigurator """
 

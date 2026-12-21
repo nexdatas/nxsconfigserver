@@ -210,6 +210,22 @@ class MYSQLDataBaseTest(unittest.TestCase):
         self.assertEqual(int(el.version()), self.version + 2)
         self.assertEqual(el.close(), None)
 
+    # deletion test
+    # \brief deleting missing records does not change the revision
+    def test_delete_missing_revision(self):
+        fun = sys._getframe().f_code.co_name
+        print("Run: %s.%s() " % (self.__class__.__name__, fun))
+        el = MYSQLDataBase()
+        self.connect(el)
+        name = "mcs_test_missing"
+        while name in el.availableComponents() or \
+                name in el.availableDataSources():
+            name = name + 'x'
+        self.assertEqual(el.deleteComponent(name), None)
+        self.assertEqual(el.deleteDataSource(name), None)
+        self.assertEqual(int(el.version()), self.version)
+        self.assertEqual(el.close(), None)
+
     # component test
     # \brief It tests default settings
     def test_available_comp_strange_name(self):

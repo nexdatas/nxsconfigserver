@@ -66,6 +66,51 @@ def _toxml(node):
     return xml
 
 
+class NotConnectedDataBase(object):
+    """ database after a failed open: every request is an error, apart
+    from the version, None as of an unconnected MYSQLDataBase
+    """
+
+    def version(self):
+        """ provides DB configuration version
+
+        :returns: None
+        :rtype: :obj:`NoneType`
+        """
+        return None
+
+    def close(self):
+        """ closes database connection
+        """
+
+    @classmethod
+    def isInternal(cls, name):
+        """ checks if the component is an internal component
+
+        :param name: component name
+        :type name: :obj:`str`
+        :returns: if the component is internal
+        :rtype: :obj:`bool`
+        """
+        return MyDB.isInternal(name)
+
+    def __getattr__(self, name):
+        """ the other requests: errors
+
+        :param name: method name
+        :type name: :obj:`str`
+        :returns: function raising an error
+        :rtype: :obj:`function`
+        """
+        if name.startswith("__"):
+            raise AttributeError(name)
+
+        def error(*args, **kwargs):
+            raise NonregisteredDBRecordError(
+                "No database connected, e.g. after a failed Open")
+        return error
+
+
 class XMLConfigurator(object):
 
     """ XML Configurator
@@ -108,6 +153,8 @@ class XMLConfigurator(object):
         #:    :class:`nxsconfigserver.FileDataBase.FileDataBase`) \
         #:        instance of the database, selected by open()
         self.__mydb = MyDB(streams=self._streams)
+        #: (:obj:`dict` <:obj:`str`, any>) arguments of the connected database
+        self.__dbargs = None
 
         #: (:obj:`str`) datasource label
         self.__dsLabel = "datasources"
@@ -306,17 +353,35 @@ class XMLConfigurator(object):
         except Exception:
             self._streams.info("%s" % args)
             args = {}
-        backend = FileDataBase if args.get("directory") else MyDB
-        if isinstance(self.__mydb, backend) and backend is MyDB:
-            self.__mydb.connect(args)
-        else:
-            # switched only after a successful connect, e.g. not to a
-            # directory which cannot be created
-            mydb = backend(streams=self._streams)
+        backend = FileDataBase if FileDataBase.isSelected(args) else MyDB
+        # the MySQL connection reused, e.g. for the same arguments
+        reuse = isinstance(self.__mydb, backend) and backend is MyDB
+        mydb = self.__mydb if reuse else backend(streams=self._streams)
+        olddb = None if reuse else self.__mydb
+        try:
             mydb.connect(args)
-            if self.__mydb:
-                self.__mydb.close()
+        except Exception:
+            if reuse and MyDB.connectArgs(args) == self.__dbargs:
+                # the same database, e.g. restarted: reconnected by the ping
+                # of the next request
+                raise
+            # not connected, i.e. not using the previous database any more,
+            # also not reconnected by a ping of the previous MySQL arguments
+            olddb = self.__mydb
+            self.__mydb = NotConnectedDataBase()
+            self.__dbargs = None
+            raise
+        else:
             self.__mydb = mydb
+            self.__dbargs = MyDB.connectArgs(args) \
+                if backend is MyDB else None
+        finally:
+            if olddb:
+                try:
+                    olddb.close()
+                except Exception as e:
+                    self._streams.warn(
+                        "XMLConfigurator::open() - close: %s" % e)
 
     def close(self):
         """ closes database connection

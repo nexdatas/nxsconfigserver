@@ -84,10 +84,14 @@ class CaseInsensitiveMySQL(MYSQLDataBase):
         return list(self.records["selections"])
 
     def setMandatory(self, name):
-        self.flags.add(name)
+        # the flag of the row
+        self.flags.add(self.__key("components", name))
 
     def unsetMandatory(self, name):
-        self.flags.discard(name)
+        self.flags.discard(self.__key("components", name))
+
+    def mandatory(self):
+        return list(self.flags)
 
     def version(self):
         return "7"
@@ -200,6 +204,35 @@ class CopyConfigurationTest(unittest.TestCase):
         self.assertEqual(status, 0, out)
         self.assertIn("selections of the target not listed", out)
         self.assertEqual(dst.records["selections"], {"sel": "{}"})
+
+    def test_case_insensitive_exact(self):
+        # the target file of the same name overwritten, the other skipped
+        cc.caseInsensitiveDirectory = lambda dst: True
+        self.src.storeComponent("abc", "<definition>new</definition>")
+        self.src.storeComponent("ABC", "<definition>2</definition>")
+        self.dst.storeComponent("abc", "<definition>old</definition>")
+        status, out = self.copy(self.dst)
+        self.assertEqual(status, 1, out)
+        self.assertEqual(cc.FAILED, ["component ABC"])
+        self.assertEqual(self.dst.components(["abc"]),
+                         ["<definition>new</definition>"])
+
+    def test_case_sensitive_directory(self):
+        # a stray COMPONENTS of a case-sensitive filesystem
+        os.mkdir(os.path.join(self.dirs[1], "COMPONENTS"))
+        self.assertFalse(self.orig(self.dst))
+
+    def test_mysql_mandatory_flag(self):
+        # the same XML, the flag of ABC cleared by abc
+        dst = CaseInsensitiveMySQL(
+            {"components": {"ABC": "<definition/>"},
+             "datasources": {}, "selections": {}})
+        dst.flags.add("ABC")
+        self.src.storeComponent("abc", "<definition/>")
+        status, out = self.copy(dst)
+        self.assertEqual(status, 1, out)
+        self.assertIn("mandatory flag of component ABC changed", out)
+        self.assertEqual(cc.FAILED, ["mandatory flag of ABC"])
 
     def test_dry_run(self):
         self.src.storeComponent("Det", "<definition>1</definition>")

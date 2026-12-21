@@ -371,8 +371,8 @@ class XMLConfiguratorFileTest(unittest.TestCase):
                          ['{"ComponentSelection": "{}"}'])
 
     def test_failed_open(self):
-        # not connected after a failed open, as after a failed MySQL one,
-        # i.e. the old directory is not used any more
+        # not connected after a failed open, i.e. the old directory is not
+        # used any more
         self.conf.xmlstring = "<definition/>"
         self.conf.storeComponent("cp1")
         blocker = os.path.join(self.dir, "file")
@@ -380,8 +380,9 @@ class XMLConfiguratorFileTest(unittest.TestCase):
             fl.write("x")
         self.conf.jsonsettings = json.dumps({"directory": blocker + "/sub"})
         self.assertRaises(OSError, self.conf.open)
-        self.assertEqual(self.conf.availableComponents(), [])
-        # changes are errors, not lost
+        # reads and changes are errors, not empty or lost
+        self.assertRaises(NonregisteredDBRecordError,
+                          self.conf.availableComponents)
         self.assertRaises(NonregisteredDBRecordError,
                           self.conf.storeComponent, "cp2")
         self.assertRaises(NonregisteredDBRecordError,

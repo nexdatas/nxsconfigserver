@@ -265,6 +265,42 @@ class MYSQLDataBaseDeleteTest(unittest.TestCase):
                                conf.storeComponent, "cp1")
         self.assertEqual(len(self.conns), 1)
         self.assertFalse(self.conns[0].open)
+        # also the reads are errors, not empty
+        self.assertRaises(NonregisteredDBRecordError,
+                          conf.components, ["cp1"])
+        self.assertRaises(NonregisteredDBRecordError,
+                          conf.availableComponents)
+        self.assertRaises(NonregisteredDBRecordError,
+                          conf.createConfiguration, ["cp1"])
+        self.assertTrue(conf.version.endswith("<DB_NOT_CONNECTED>"),
+                        conf.version)
+        # and again
+        conf.jsonsettings = '{"database": "nxsconfig"}'
+        conf.open()
+        self.assertTrue(self.conns[-1].open)
+
+    def test_same_database_down(self):
+        # the MySQL database kept, reconnected by the ping of a request
+        conf = XMLConfigurator()
+        conf.jsonsettings = '{"database": "nxsconfig"}'
+        conf.open()
+        down = [True]
+        orig = dbmodule.MySQLdb.connect
+
+        def connect(**args):
+            if down[0]:
+                raise RuntimeError("Can't connect to MySQL server")
+            return orig(**args)
+        dbmodule.MySQLdb.connect = connect
+
+        def gone(*args, **kwargs):
+            raise RuntimeError("MySQL server has gone away")
+        self.conns[-1].ping = gone
+        self.assertRaises(RuntimeError, conf.open)
+        down[0] = False
+        conf.deleteComponent("nothere")
+        self.assertEqual(len(self.conns), 2)
+        self.assertEqual(self.conns[-1].rollbacks, 1)
 
 
 class FakeDB(object):

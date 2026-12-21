@@ -66,6 +66,51 @@ def _toxml(node):
     return xml
 
 
+class NotConnectedDataBase(object):
+    """ database after a failed open: every request is an error, apart
+    from the version, None as of an unconnected MYSQLDataBase
+    """
+
+    def version(self):
+        """ provides DB configuration version
+
+        :returns: None
+        :rtype: :obj:`NoneType`
+        """
+        return None
+
+    def close(self):
+        """ closes database connection
+        """
+
+    @classmethod
+    def isInternal(cls, name):
+        """ checks if the component is an internal component
+
+        :param name: component name
+        :type name: :obj:`str`
+        :returns: if the component is internal
+        :rtype: :obj:`bool`
+        """
+        return MyDB.isInternal(name)
+
+    def __getattr__(self, name):
+        """ the other requests: errors
+
+        :param name: method name
+        :type name: :obj:`str`
+        :returns: function raising an error
+        :rtype: :obj:`function`
+        """
+        if name.startswith("__"):
+            raise AttributeError(name)
+
+        def error(*args, **kwargs):
+            raise NonregisteredDBRecordError(
+                "No database connected, e.g. after a failed Open")
+        return error
+
+
 class XMLConfigurator(object):
 
     """ XML Configurator
@@ -108,6 +153,8 @@ class XMLConfigurator(object):
         #:    :class:`nxsconfigserver.FileDataBase.FileDataBase`) \
         #:        instance of the database, selected by open()
         self.__mydb = MyDB(streams=self._streams)
+        #: (:obj:`dict` <:obj:`str`, any>) arguments of the connected database
+        self.__dbargs = None
 
         #: (:obj:`str`) datasource label
         self.__dsLabel = "datasources"
@@ -314,14 +361,19 @@ class XMLConfigurator(object):
         try:
             mydb.connect(args)
         except Exception:
+            if reuse and args == self.__dbargs:
+                # the same database, e.g. restarted: reconnected by the ping
+                # of the next request
+                raise
             # not connected, i.e. not using the previous database any more,
-            # also not reconnected by a ping of the previous MySQL arguments,
-            # with errors of changes as an unconnected FileDataBase
+            # also not reconnected by a ping of the previous MySQL arguments
             olddb = self.__mydb
-            self.__mydb = FileDataBase(streams=self._streams)
+            self.__mydb = NotConnectedDataBase()
+            self.__dbargs = None
             raise
         else:
             self.__mydb = mydb
+            self.__dbargs = args
         finally:
             if olddb:
                 try:

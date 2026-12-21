@@ -189,7 +189,26 @@ def caseInsensitiveDirectory(dst):
     :returns: if the letter case is not distinguished
     :rtype: :obj:`bool`
     """
-    return os.path.exists(os.path.join(dst.directory, "COMPONENTS"))
+    lower = os.path.join(dst.directory, "components")
+    upper = os.path.join(dst.directory, "COMPONENTS")
+    # not a stray COMPONENTS of a case-sensitive one
+    return os.path.exists(upper) and os.path.samefile(lower, upper)
+
+
+def mandatoryOf(dst):
+    """ the mandatory components of the target or None for an error
+
+    :param dst: target database
+    :type dst: :class:`MYSQLDataBase` or :class:`FileDataBase`
+    :returns: mandatory components
+    :rtype: :obj:`set` <:obj:`str`>
+    """
+    try:
+        return set(dst.mandatory())
+    except Exception as e:
+        print("WARNING: mandatory components of the target not read, "
+              "their flags not checked: %s" % e)
+        return None
 
 
 def version(dst):
@@ -240,6 +259,10 @@ class Kind(object):
         self.check = []
         #: (:obj:`dict` <:obj:`str`, :obj:`str`>) expected target records
         self.expected = {}
+        #: (:obj:`set` <:obj:`str`>) names of the target records
+        self.existing = set()
+        #: (:obj:`bool`) if the mandatory flags are checked
+        self.flagcheck = True
 
     def groups(self, key):
         """ the groups of names, also of the target, which the target may
@@ -257,6 +280,7 @@ class Kind(object):
                   "ones checked for names it may not distinguish: %s"
                   % (self.label, e))
             existing = []
+        self.existing = set(existing)
         return collisions(self.names + existing, key)
 
     def skip(self, key):
@@ -270,6 +294,10 @@ class Kind(object):
         clash = set()
         for grp in self.groups(key):
             mine = [nm for nm in grp if nm in self.names]
+            # the name of the target file overwritten as without a clash
+            same = [nm for nm in mine if nm in self.existing]
+            if len(same) == 1:
+                mine.remove(same[0])
             others = [nm for nm in grp if nm not in mine]
             print("WARNING: %s %s not copied: the same file on the "
                   "case-insensitive filesystem of the target%s"
@@ -389,14 +417,36 @@ def copy(src, dst, internal=False):
         elif caseInsensitiveDirectory(dst):
             kind.skip(fileKey)
 
+    comps = kinds[1]
+    # expected mandatory flags of the components which the target may not
+    # distinguish, i.e. of the target ones and of the stored ones
+    flags = {}
+    if comps.check:
+        before = mandatoryOf(dst)
+        if before is not None:
+            flags = {nm: nm in before for nm in comps.check
+                     if nm not in comps.names}
+        else:
+            comps.flagcheck = False
+
     def flag(nm):
-        store(dst.setMandatory if nm in mandatory else dst.unsetMandatory,
-              "mandatory flag of", nm)
+        if store(dst.setMandatory if nm in mandatory
+                 else dst.unsetMandatory, "mandatory flag of", nm) \
+                and nm in comps.check and comps.flagcheck:
+            flags[nm] = nm in mandatory
 
     for kind in kinds:
-        kind.copy(flag if kind.label == "component" else None)
+        kind.copy(flag if kind is comps else None)
     for kind in kinds:
         kind.verify()
+    after = mandatoryOf(dst) if flags else None
+    if after is not None:
+        for nm in sorted(flags):
+            if (nm in after) != flags[nm]:
+                print("WARNING: mandatory flag of component %s changed in "
+                      "the target: names differing only in the letter case "
+                      "or trailing spaces are the same in its collation" % nm)
+                FAILED.append("mandatory flag of %s" % nm)
     revision = version(dst)
     if FAILED:
         print("ERROR: not copied or overwritten: %s; target revision: %s"

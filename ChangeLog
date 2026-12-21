@@ -13,7 +13,7 @@
 	* MYSQLDataBase: MySQLdb or pymysql only needed for MySQL databases
 	* tools/copyConfiguration.py: copies a configuration between MySQL databases and configuration directories
 	* deleting a missing component or datasource does not change the revision
-	* failed Open: not connected, i.e. the previous database not used any more, changes are errors
+	* failed Open: not connected, i.e. the previous database not used any more and requests are errors, apart from a MySQL database of the same settings reconnected by the next request
 	* tests of tools/copyConfiguration.py (CopyConfiguration_test)
 	* tagged as v2.29.0
 

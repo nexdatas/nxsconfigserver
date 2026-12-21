@@ -201,8 +201,9 @@ The names are percent-encoded in the file names apart from letters,
 digits and ``_-.~``, e.g. ``a/b`` as ``a%2Fb``. The files are written
 atomically and the changes are serialized by a lock of
 ``<directory>/.lock``, so that the server and tools can use the directory
-at the same time; it has to be on a local filesystem, as the locks of
-network filesystems are not reliable, and used by one server.
+at the same time; it has to be on a local, case-sensitive filesystem, as
+the locks of network filesystems are not reliable and names differing
+only in the letter case would use the same file, and used by one server.
 
 Files changed outside the server, e.g. by ``git pull`` or copied, do not
 change the revision, i.e. the ``Version`` attribute, by which clients

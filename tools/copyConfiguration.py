@@ -26,11 +26,14 @@ of NXSConfigServer, e.g.
       '{"directory": "/var/lib/nxsconfigserver"}'
 
 and back. The records of the target are added or overwritten, the other
-ones are kept; -n only lists the records.
+ones are kept; -n only lists the records. Names which the target does not
+distinguish, i.e. differing only in the letter case for a MySQL database
+or a directory on a case-insensitive filesystem, are not copied.
 """
 
 import argparse
 import json
+import os
 import sys
 
 from nxsconfigserver.FileDataBase import FileDataBase
@@ -130,19 +133,79 @@ def fetch(fun, names, label):
         return records
 
 
-def collisions(names):
-    """ the names which a MySQL database does not distinguish, i.e.
-    differing only in the letter case or trailing spaces
+def collisions(names, spaces=True):
+    """ the names which the target may not distinguish, i.e. differing
+    only in the letter case or, for a MySQL database, trailing spaces
 
     :param names: record names
     :type names: :obj:`list` <:obj:`str`>
+    :param spaces: also trailing spaces
+    :type spaces: :obj:`bool`
     :returns: groups of colliding names
     :rtype: :obj:`list` < :obj:`list` <:obj:`str`> >
     """
     groups = {}
     for nm in names:
-        groups.setdefault(nm.lower().rstrip(), []).append(nm)
+        key = nm.lower()
+        groups.setdefault(key.rstrip() if spaces else key, []).append(nm)
     return [grp for grp in groups.values() if len(grp) > 1]
+
+
+def caseInsensitive(dst):
+    """ if the target may not distinguish the letter case of names, i.e.
+    a MySQL database with a case-insensitive collation or a directory on
+    a case-insensitive filesystem, e.g. of macOS
+
+    :param dst: target database
+    :type dst: :class:`MYSQLDataBase` or :class:`FileDataBase`
+    :returns: if the letter case may not be distinguished
+    :rtype: :obj:`bool`
+    """
+    if isinstance(dst, MYSQLDataBase):
+        # the tables of nxsconfigserver-db have BINARY, i.e. case-sensitive,
+        # names, but not ones created otherwise
+        return True
+    directory = dst.directory
+    return os.path.exists(os.path.join(directory, "COMPONENTS"))
+
+
+def version(dst):
+    """ the revision of the target or the error
+
+    :param dst: target database
+    :type dst: :class:`MYSQLDataBase` or :class:`FileDataBase`
+    :returns: revision
+    :rtype: :obj:`str`
+    """
+    try:
+        return dst.version()
+    except Exception as e:
+        FAILED.append("revision")
+        return "unknown (%s)" % e
+
+
+def without(names, label, spaces):
+    """ the names without the colliding ones, which are reported as not
+    copied, i.e. without overwriting each other in the target
+
+    :param names: record names
+    :type names: :obj:`list` <:obj:`str`>
+    :param label: record label
+    :type label: :obj:`str`
+    :param spaces: also trailing spaces
+    :type spaces: :obj:`bool`
+    :returns: names to copy
+    :rtype: :obj:`list` <:obj:`str`>
+    """
+    clash = set()
+    for grp in collisions(names, spaces):
+        print("WARNING: %ss %s not copied: the same names for the target, "
+              "differing only in the letter case%s"
+              % (label, ", ".join(grp),
+                 " or trailing spaces" if spaces else ""))
+        FAILED.extend("%s %s" % (label, nm) for nm in grp)
+        clash.update(grp)
+    return [nm for nm in names if nm not in clash]
 
 
 def copy(src, dst, internal=False):
@@ -174,15 +237,11 @@ def copy(src, dst, internal=False):
         for nm in selnames:
             print("  selection  %s" % nm)
         return 0
-    if isinstance(dst, MYSQLDataBase):
-        clash = collisions(names) + collisions(dsnames) + \
-            collisions(selnames)
-        if clash:
-            # the same ones in a case-insensitive collation; the tables of
-            # nxsconfigserver-db have BINARY, i.e. case-sensitive, names
-            print("WARNING: names which differ only in the letter case or "
-                  "trailing spaces, the same ones in a case-insensitive "
-                  "MySQL collation: %s" % clash)
+    if caseInsensitive(dst):
+        spaces = isinstance(dst, MYSQLDataBase)
+        names = without(names, "component", spaces)
+        dsnames = without(dsnames, "datasource", spaces)
+        selnames = without(selnames, "selection", spaces)
     for nm, xml in fetch(src.dataSources, dsnames, "datasource"):
         store(dst.storeDataSource, "datasource", nm, xml)
     for nm, xml in fetch(src.components, names, "component"):
@@ -191,11 +250,12 @@ def copy(src, dst, internal=False):
                   "mandatory flag of", nm)
     for nm, sel in fetch(src.selections, selnames, "selection"):
         store(dst.storeSelection, "selection", nm, sel)
+    revision = version(dst)
     if FAILED:
         print("ERROR: not copied: %s; target revision: %s"
-              % (", ".join(FAILED), dst.version()))
+              % (", ".join(FAILED), revision))
         return 1
-    print("copied, target revision: %s" % dst.version())
+    print("copied, target revision: %s" % revision)
     return 0
 
 

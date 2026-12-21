@@ -229,10 +229,25 @@ class FileDataBaseTest(unittest.TestCase):
         self.assertEqual(rev(), 3)
         self.db.storeDataSource("ds1", DS % ("ds1", "ds1"))
         self.assertEqual(rev(), 3)
-        # deletions change it, as in MYSQLDataBase also of missing ones
+        # deletions change it, not of missing ones
+        self.db.deleteDataSource("ds1")
+        self.assertEqual(rev(), 4)
         self.db.deleteDataSource("ds1")
         self.db.deleteComponent("nothere")
-        self.assertEqual(rev(), 5)
+        self.assertEqual(rev(), 4)
+
+    def test_mandatory_wrong_names(self):
+        # names of no file in a file edited by hand, e.g. an empty one
+        self.db.storeComponent("cp1", "<definition/>")
+        self.db.storeComponent("cp2", "<definition/>")
+        with open(os.path.join(self.dir, "mandatory.json"), "w") as fl:
+            json.dump(["", "x" * 300, "cp1", "cp2"], fl)
+        rev = int(self.db.version())
+        self.db.deleteComponent("cp1")
+        self.assertEqual(int(self.db.version()), rev + 1)
+        self.assertEqual(self.db.mandatory(), ["cp2"])
+        with open(os.path.join(self.dir, "mandatory.json")) as fl:
+            self.assertEqual(json.load(fl), ["cp2"])
 
     def test_mandatory(self):
         self.db.storeComponent("cp1", "<definition/>")
@@ -345,7 +360,8 @@ class XMLConfiguratorFileTest(unittest.TestCase):
                          ['{"ComponentSelection": "{}"}'])
 
     def test_failed_open(self):
-        # the old directory is kept after a failed open
+        # not connected after a failed open, as after a failed MySQL one,
+        # i.e. the old directory is not used any more
         self.conf.xmlstring = "<definition/>"
         self.conf.storeComponent("cp1")
         blocker = os.path.join(self.dir, "file")
@@ -353,7 +369,16 @@ class XMLConfiguratorFileTest(unittest.TestCase):
             fl.write("x")
         self.conf.jsonsettings = json.dumps({"directory": blocker + "/sub"})
         self.assertRaises(OSError, self.conf.open)
+        self.assertEqual(self.conf.availableComponents(), [])
+        # and again with the directory
+        self.conf.jsonsettings = json.dumps({"directory": self.dir})
+        self.conf.open()
         self.assertEqual(self.conf.availableComponents(), ["cp1"])
+
+    def test_empty_directory(self):
+        # the error of FileDataBase, not of MySQL
+        self.conf.jsonsettings = json.dumps({"directory": ""})
+        self.assertRaisesRegex(ValueError, "no directory", self.conf.open)
 
     def test_switch_back(self):
         # another directory and back to MySQL settings switch the backend

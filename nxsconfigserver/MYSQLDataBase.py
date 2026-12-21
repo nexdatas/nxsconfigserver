@@ -579,10 +579,13 @@ class MYSQLDataBase(object):
                     cursor.execute(
                         "delete from components where name = '%s';"
                         % self.__escape(name))
-                # the revision in the same transaction
-                if not self.isInternal(name):
-                    self.__incRevision(cursor)
-                self.__db.commit()
+                    # the revision in the same transaction
+                    if not self.isInternal(name):
+                        self.__incRevision(cursor)
+                    self.__db.commit()
+                else:
+                    # nothing changed for a missing one
+                    self.__db.rollback()
                 cursor.close()
             except Exception:
                 self.__db.rollback()
@@ -748,9 +751,12 @@ class MYSQLDataBase(object):
                     cursor.execute(
                         "delete from datasources where name = '%s';"
                         % self.__escape(name))
-                # the revision in the same transaction
-                self.__incRevision(cursor)
-                self.__db.commit()
+                    # the revision in the same transaction
+                    self.__incRevision(cursor)
+                    self.__db.commit()
+                else:
+                    # nothing changed for a missing one
+                    self.__db.rollback()
                 cursor.close()
             except Exception:
                 self.__db.rollback()

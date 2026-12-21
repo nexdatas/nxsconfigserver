@@ -12,6 +12,8 @@
 	* configuration directory without MySQL (#63): FileDataBase, selected by a directory in JSONSettings, e.g. {"directory": "/var/lib/nxsconfigserver"}
 	* MYSQLDataBase: MySQLdb or pymysql only needed for MySQL databases
 	* tools/copyConfiguration.py: copies a configuration between MySQL databases and configuration directories
+	* deleting a missing component or datasource does not change the revision
+	* failed Open: not connected, i.e. the previous database not used any more
 	* tagged as v2.29.0
 
 2026-12-01 Jan Kotanski <jankotan@gmail.com>

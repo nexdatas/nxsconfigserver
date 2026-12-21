@@ -306,14 +306,21 @@ class XMLConfigurator(object):
         except Exception:
             self._streams.info("%s" % args)
             args = {}
-        backend = FileDataBase if args.get("directory") else MyDB
+        # also an empty directory, with the error of FileDataBase
+        backend = FileDataBase if "directory" in args else MyDB
         if isinstance(self.__mydb, backend) and backend is MyDB:
             self.__mydb.connect(args)
         else:
-            # switched only after a successful connect, e.g. not to a
-            # directory which cannot be created
             mydb = backend(streams=self._streams)
-            mydb.connect(args)
+            try:
+                mydb.connect(args)
+            except Exception:
+                # not connected, as after a failed MySQL connect, i.e. not
+                # using the previous database any more
+                if self.__mydb:
+                    self.__mydb.close()
+                self.__mydb = MyDB(streams=self._streams)
+                raise
             if self.__mydb:
                 self.__mydb.close()
             self.__mydb = mydb

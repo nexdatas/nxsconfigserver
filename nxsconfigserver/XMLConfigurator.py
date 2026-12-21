@@ -361,7 +361,7 @@ class XMLConfigurator(object):
         try:
             mydb.connect(args)
         except Exception:
-            if reuse and args == self.__dbargs:
+            if reuse and MyDB.connectArgs(args) == self.__dbargs:
                 # the same database, e.g. restarted: reconnected by the ping
                 # of the next request
                 raise
@@ -373,7 +373,8 @@ class XMLConfigurator(object):
             raise
         else:
             self.__mydb = mydb
-            self.__dbargs = args
+            self.__dbargs = MyDB.connectArgs(args) \
+                if backend is MyDB else None
         finally:
             if olddb:
                 try:

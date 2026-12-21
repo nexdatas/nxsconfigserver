@@ -237,9 +237,19 @@ class CopyConfigurationTest(unittest.TestCase):
     def test_dry_run(self):
         self.src.storeComponent("Det", "<definition>1</definition>")
         self.src.storeComponent("det", "<definition>2</definition>")
+        self.src.storeComponent("cp", "<definition>3</definition>")
+        self.src.storeComponent("cp ", "<definition>4</definition>")
         status, out = self.copy(None)
         self.assertEqual(status, 0, out)
-        self.assertIn("WARNING: components Det, det", out)
+        self.assertIn("WARNING: components Det, det: the same names for a "
+                      "MySQL database", out)
+        self.assertIn("WARNING: components Det, det: the same names for a "
+                      "directory", out)
+        # trailing spaces only for MySQL
+        self.assertIn("WARNING: components cp, cp : the same names for a "
+                      "MySQL database", out)
+        self.assertNotIn("components cp, cp : the same names for a "
+                         "directory", out)
 
     def test_revision_error(self):
         # all copied: only a warning

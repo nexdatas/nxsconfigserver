@@ -399,8 +399,10 @@ def copy(src, dst, internal=False):
                            ("selections", selnames)):
             for grp in collisions(nms, mysqlKey):
                 print("WARNING: %s %s: the same names for a MySQL database "
-                      "with a case-insensitive collation or, differing in "
-                      "the letter case, for a directory on a "
+                      "with a case-insensitive collation"
+                      % (label, ", ".join(grp)))
+            for grp in collisions(nms, fileKey):
+                print("WARNING: %s %s: the same names for a directory on a "
                       "case-insensitive filesystem" % (label, ", ".join(grp)))
         return 0
     kinds = [

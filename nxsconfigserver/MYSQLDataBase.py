@@ -63,6 +63,18 @@ class MYSQLDataBase(object):
         #: (:class:`StreamSet` or :class:`tango.LatestDeviceImpl`) stream set
         self._streams = streams
 
+    @classmethod
+    def connectArgs(cls, args):
+        """ the arguments of MySQLdb connect, i.e. without an empty directory
+        of FileDataBase, e.g. of a template
+
+        :param args: connect arguments, i.e. JSONSettings
+        :type args: :obj:`dict` <:obj:`str`, any>
+        :returns: arguments of MySQLdb connect
+        :rtype: :obj:`dict` <:obj:`str`, any>
+        """
+        return {k: v for k, v in (args or {}).items() if k != "directory"}
+
     def connect(self, args):
         """ connects to the database
 
@@ -75,9 +87,7 @@ class MYSQLDataBase(object):
         if MySQLdb is None:
             raise ImportError(
                 "MYSQLDataBase: neither MySQLdb nor pymysql is installed")
-        # without an empty directory of FileDataBase, e.g. of a template,
-        # which is not an argument of MySQLdb
-        args = {k: v for k, v in (args or {}).items() if k != "directory"}
+        args = self.connectArgs(args)
         argstr = json.dumps(args)
         if self.__argstr == argstr and self.__db.open:
             try:

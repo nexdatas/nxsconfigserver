@@ -280,10 +280,12 @@ class MYSQLDataBaseDeleteTest(unittest.TestCase):
         self.assertTrue(self.conns[-1].open)
 
     def test_same_database_down(self):
-        # the MySQL database kept, reconnected by the ping of a request
+        # the MySQL database kept, reconnected by the ping of a request,
+        # also of settings differing only by an empty directory
         conf = XMLConfigurator()
-        conf.jsonsettings = '{"database": "nxsconfig"}'
+        conf.jsonsettings = '{"database": "nxsconfig", "directory": null}'
         conf.open()
+        conf.jsonsettings = '{"database": "nxsconfig"}'
         down = [True]
         orig = dbmodule.MySQLdb.connect
 

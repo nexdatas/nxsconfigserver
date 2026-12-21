@@ -250,8 +250,14 @@ class Kind(object):
         :returns: groups of colliding names
         :rtype: :obj:`list` < :obj:`list` <:obj:`str`> >
         """
-        names = self.names + getattr(self.dst, self.availablename)()
-        return collisions(names, key)
+        try:
+            existing = getattr(self.dst, self.availablename)()
+        except Exception as e:
+            print("WARNING: %ss of the target not listed, only the copied "
+                  "ones checked for names it may not distinguish: %s"
+                  % (self.label, e))
+            existing = []
+        return collisions(self.names + existing, key)
 
     def skip(self, key):
         """ skips the colliding names, i.e. ones of a target which does not
@@ -310,11 +316,13 @@ class Kind(object):
         """
         for nm, rec in fetch(getattr(self.src, self.fetchname),
                              self.names, self.label):
-            if nm in self.check:
-                self.expected[nm] = rec
             if store(getattr(self.dst, self.storename), self.label,
-                     nm, rec) and stored:
-                stored(nm)
+                     nm, rec):
+                # only the stored ones, the other ones are reported
+                if nm in self.check:
+                    self.expected[nm] = rec
+                if stored:
+                    stored(nm)
 
     def verify(self):
         """ reports the records overwritten by ones of names which the

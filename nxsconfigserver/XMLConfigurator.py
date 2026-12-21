@@ -307,27 +307,28 @@ class XMLConfigurator(object):
             self._streams.info("%s" % args)
             args = {}
         backend = FileDataBase if FileDataBase.isSelected(args) else MyDB
-        if isinstance(self.__mydb, backend) and backend is MyDB:
-            self.__mydb.connect(args)
-        else:
-            mydb = backend(streams=self._streams)
+        # the MySQL connection reused, e.g. for the same arguments
+        reuse = isinstance(self.__mydb, backend) and backend is MyDB
+        mydb = self.__mydb if reuse else backend(streams=self._streams)
+        olddb = None if reuse else self.__mydb
+        try:
+            mydb.connect(args)
+        except Exception:
+            # not connected, i.e. not using the previous database any more,
+            # also not reconnected by a ping of the previous MySQL arguments,
+            # with errors of changes as an unconnected FileDataBase
             olddb = self.__mydb
-            try:
-                mydb.connect(args)
-            except Exception:
-                # not connected, i.e. not using the previous database any
-                # more, with errors of changes as an unconnected FileDataBase
-                self.__mydb = FileDataBase(streams=self._streams)
-                raise
-            else:
-                self.__mydb = mydb
-            finally:
-                if olddb:
-                    try:
-                        olddb.close()
-                    except Exception as e:
-                        self._streams.warn(
-                            "XMLConfigurator::open() - close: %s" % e)
+            self.__mydb = FileDataBase(streams=self._streams)
+            raise
+        else:
+            self.__mydb = mydb
+        finally:
+            if olddb:
+                try:
+                    olddb.close()
+                except Exception as e:
+                    self._streams.warn(
+                        "XMLConfigurator::open() - close: %s" % e)
 
     def close(self):
         """ closes database connection

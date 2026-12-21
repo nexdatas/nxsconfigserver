@@ -188,7 +188,7 @@ class FileDataBase(object):
         """
         if self.__dir is None:
             raise NonregisteredDBRecordError(
-                "FileDataBase: no configuration directory connected")
+                "No database connected, e.g. after a failed Open")
 
     def __path(self, *parts):
         """ the path in the configuration directory

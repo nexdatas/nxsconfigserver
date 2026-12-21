@@ -75,6 +75,9 @@ class MYSQLDataBase(object):
         if MySQLdb is None:
             raise ImportError(
                 "MYSQLDataBase: neither MySQLdb nor pymysql is installed")
+        # without an empty directory of FileDataBase, e.g. of a template,
+        # which is not an argument of MySQLdb
+        args = {k: v for k, v in (args or {}).items() if k != "directory"}
         argstr = json.dumps(args)
         if self.__argstr == argstr and self.__db.open:
             try:

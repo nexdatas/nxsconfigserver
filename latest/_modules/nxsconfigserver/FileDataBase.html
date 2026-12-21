@@ -162,8 +162,9 @@
 <span class="sd">The files are written atomically, i.e. into a temporary file renamed to</span>
 <span class="sd">the file, and the changes are serialized by a lock of</span>
 <span class="sd">``&lt;directory&gt;/.lock``, so that a server and tools can use the directory</span>
-<span class="sd">at the same time. The directory has to be on a local filesystem: the locks</span>
-<span class="sd">of network filesystems are not reliable.</span>
+<span class="sd">at the same time. The directory has to be on a local, case-sensitive</span>
+<span class="sd">filesystem: the locks of network filesystems are not reliable, and names</span>
+<span class="sd">differing only in the letter case would use the same file.</span>
 
 <span class="sd">Files changed outside the server, e.g. by git or copied files of</span>
 <span class="sd">nxscreate, do not change the revision, so that the clients which cache by</span>
@@ -255,6 +256,24 @@
 <span class="sd">        :rtype: :obj:`bool`</span>
 <span class="sd">        &quot;&quot;&quot;</span>
         <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">str</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">INTERNAL_PREFIXES</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="FileDataBase.isSelected">
+<a class="viewcode-back" href="../../nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.isSelected">[docs]</a>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span> <span class="nf">isSelected</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">args</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; if the connect arguments select a configuration directory, i.e.</span>
+<span class="sd">        with a directory or only with an empty one, which is an error of</span>
+<span class="sd">        connect, but not with MySQL arguments and an empty directory</span>
+
+<span class="sd">        :param args: connect arguments, i.e. JSONSettings</span>
+<span class="sd">        :type args: :obj:`dict` &lt;:obj:`str`, any&gt;</span>
+<span class="sd">        :returns: if FileDataBase is selected</span>
+<span class="sd">        :rtype: :obj:`bool`</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">&quot;directory&quot;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">args</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>
+        <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="n">args</span><span class="p">[</span><span class="s2">&quot;directory&quot;</span><span class="p">])</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">args</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span></div>
 
 
     <span class="nd">@property</span>
@@ -763,15 +782,30 @@
                 <span class="o">%</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__path</span><span class="p">(</span><span class="s2">&quot;mandatory.json&quot;</span><span class="p">),</span> <span class="n">names</span><span class="p">))</span>
         <span class="k">return</span> <span class="n">names</span>
 
+    <span class="k">def</span> <span class="nf">__isfile</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">kind</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; if the record file exists, False for names of no file</span>
+
+<span class="sd">        :param kind: record kind, i.e. components, datasources or selections</span>
+<span class="sd">        :type kind: :obj:`str`</span>
+<span class="sd">        :param name: record name</span>
+<span class="sd">        :type name: :obj:`str`</span>
+<span class="sd">        :returns: if the record file exists</span>
+<span class="sd">        :rtype: :obj:`bool`</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__file</span><span class="p">(</span><span class="n">kind</span><span class="p">,</span> <span class="n">name</span><span class="p">))</span>
+        <span class="k">except</span> <span class="n">NonregisteredDBRecordError</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>
+
     <span class="k">def</span> <span class="nf">__setMandatory</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">names</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot; stores the mandatory components</span>
 
 <span class="sd">        :param names: list of mandatory components</span>
 <span class="sd">        :type names: :obj:`list` &lt;:obj:`str`&gt;</span>
 <span class="sd">        &quot;&quot;&quot;</span>
-        <span class="c1"># without stale names, e.g. of components removed outside the server</span>
-        <span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="n">nm</span> <span class="k">for</span> <span class="n">nm</span> <span class="ow">in</span> <span class="nb">set</span><span class="p">(</span><span class="n">names</span><span class="p">)</span>
-                 <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__file</span><span class="p">(</span><span class="s2">&quot;components&quot;</span><span class="p">,</span> <span class="n">nm</span><span class="p">))]</span>
+        <span class="c1"># without stale names, e.g. of components removed outside the server,</span>
+        <span class="c1"># or names of no file, e.g. empty ones of a file edited by hand</span>
+        <span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="n">nm</span> <span class="k">for</span> <span class="n">nm</span> <span class="ow">in</span> <span class="nb">set</span><span class="p">(</span><span class="n">names</span><span class="p">)</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__isfile</span><span class="p">(</span><span class="s2">&quot;components&quot;</span><span class="p">,</span> <span class="n">nm</span><span class="p">)]</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">__write</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__path</span><span class="p">(</span><span class="s2">&quot;mandatory.json&quot;</span><span class="p">),</span>
                      <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">names</span><span class="p">),</span> <span class="n">indent</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
 
@@ -788,10 +822,12 @@
             <span class="c1"># checked before any change</span>
             <span class="n">mandatory</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__mandatory</span><span class="p">()</span>
             <span class="n">rev</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">isInternal</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">__revision</span><span class="p">()</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">__remove</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__file</span><span class="p">(</span><span class="s2">&quot;components&quot;</span><span class="p">,</span> <span class="n">name</span><span class="p">))</span>
+            <span class="n">removed</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__remove</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__file</span><span class="p">(</span><span class="s2">&quot;components&quot;</span><span class="p">,</span> <span class="n">name</span><span class="p">))</span>
+            <span class="c1"># also a stale name of a component removed outside the server</span>
             <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">mandatory</span><span class="p">:</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">__setMandatory</span><span class="p">([</span><span class="n">nm</span> <span class="k">for</span> <span class="n">nm</span> <span class="ow">in</span> <span class="n">mandatory</span> <span class="k">if</span> <span class="n">nm</span> <span class="o">!=</span> <span class="n">name</span><span class="p">])</span>
-            <span class="k">if</span> <span class="n">rev</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="c1"># the records not changed for a missing one</span>
+            <span class="k">if</span> <span class="n">removed</span> <span class="ow">and</span> <span class="n">rev</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">__incRevision</span><span class="p">(</span><span class="n">rev</span><span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_streams</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_streams</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;FileDataBase::deleteComponent() &quot;</span>
@@ -825,8 +861,9 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">__connected</span><span class="p">()</span>
         <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">__lock</span><span class="p">():</span>
             <span class="n">rev</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__revision</span><span class="p">()</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">__remove</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__file</span><span class="p">(</span><span class="s2">&quot;datasources&quot;</span><span class="p">,</span> <span class="n">name</span><span class="p">))</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">__incRevision</span><span class="p">(</span><span class="n">rev</span><span class="p">)</span>
+            <span class="c1"># nothing changed for a missing one</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__remove</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__file</span><span class="p">(</span><span class="s2">&quot;datasources&quot;</span><span class="p">,</span> <span class="n">name</span><span class="p">)):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">__incRevision</span><span class="p">(</span><span class="n">rev</span><span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_streams</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_streams</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;FileDataBase::deleteDataSource() &quot;</span>
                                <span class="s2">&quot;- datasource </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">name</span><span class="p">)</span></div>

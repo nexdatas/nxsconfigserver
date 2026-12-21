@@ -322,8 +322,9 @@ The names are percent-encoded in the file names apart from letters,
 digits and <code class="docutils literal notranslate"><span class="pre">_-.~</span></code>, e.g. <code class="docutils literal notranslate"><span class="pre">a/b</span></code> as <code class="docutils literal notranslate"><span class="pre">a%2Fb</span></code>. The files are written
 atomically and the changes are serialized by a lock of
 <code class="docutils literal notranslate"><span class="pre">&lt;directory&gt;/.lock</span></code>, so that the server and tools can use the directory
-at the same time; it has to be on a local filesystem, as the locks of
-network filesystems are not reliable, and used by one server.</p>
+at the same time; it has to be on a local, case-sensitive filesystem, as
+the locks of network filesystems are not reliable and names differing
+only in the letter case would use the same file, and used by one server.</p>
 <p>Files changed outside the server, e.g. by <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">pull</span></code> or copied, do not
 change the revision, i.e. the <code class="docutils literal notranslate"><span class="pre">Version</span></code> attribute, by which clients
 cache the configuration: increase the number in <code class="docutils literal notranslate"><span class="pre">&lt;directory&gt;/revision</span></code>
@@ -632,6 +633,7 @@ Let’s consider two following components:</p>
 <li class="toctree-l4"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.encode"><code class="docutils literal notranslate"><span class="pre">FileDataBase.encode()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.existingDataSources"><code class="docutils literal notranslate"><span class="pre">FileDataBase.existingDataSources()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.isInternal"><code class="docutils literal notranslate"><span class="pre">FileDataBase.isInternal()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.isSelected"><code class="docutils literal notranslate"><span class="pre">FileDataBase.isSelected()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.mandatory"><code class="docutils literal notranslate"><span class="pre">FileDataBase.mandatory()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.selections"><code class="docutils literal notranslate"><span class="pre">FileDataBase.selections()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.FileDataBase.FileDataBase.setMandatory"><code class="docutils literal notranslate"><span class="pre">FileDataBase.setMandatory()</span></code></a></li>
@@ -656,6 +658,7 @@ Let’s consider two following components:</p>
 <li class="toctree-l4"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.close"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.close()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.components"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.components()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.connect"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.connect()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.connectArgs"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.connectArgs()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.dataSources"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.dataSources()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.deleteComponent"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.deleteComponent()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.deleteDataSource"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.deleteDataSource()</span></code></a></li>
@@ -815,6 +818,12 @@ Let’s consider two following components:</p>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="nxsconfigserver.html#module-nxsconfigserver.XMLConfigurator">nxsconfigserver.XMLConfigurator module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.XMLConfigurator.NotConnectedDataBase"><code class="docutils literal notranslate"><span class="pre">NotConnectedDataBase</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.XMLConfigurator.NotConnectedDataBase.close"><code class="docutils literal notranslate"><span class="pre">NotConnectedDataBase.close()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.XMLConfigurator.NotConnectedDataBase.isInternal"><code class="docutils literal notranslate"><span class="pre">NotConnectedDataBase.isInternal()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.XMLConfigurator.NotConnectedDataBase.version"><code class="docutils literal notranslate"><span class="pre">NotConnectedDataBase.version()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.XMLConfigurator.XMLConfigurator"><code class="docutils literal notranslate"><span class="pre">XMLConfigurator</span></code></a><ul>
 <li class="toctree-l4"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.XMLConfigurator.XMLConfigurator.availableComponents"><code class="docutils literal notranslate"><span class="pre">XMLConfigurator.availableComponents()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="nxsconfigserver.html#nxsconfigserver.XMLConfigurator.XMLConfigurator.availableDataSources"><code class="docutils literal notranslate"><span class="pre">XMLConfigurator.availableDataSources()</span></code></a></li>

@@ -195,6 +195,63 @@
     <span class="k">return</span> <span class="n">xml</span>
 
 
+<div class="viewcode-block" id="NotConnectedDataBase">
+<a class="viewcode-back" href="../../nxsconfigserver.html#nxsconfigserver.XMLConfigurator.NotConnectedDataBase">[docs]</a>
+<span class="k">class</span> <span class="nc">NotConnectedDataBase</span><span class="p">(</span><span class="nb">object</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot; database after a failed open: every request is an error, apart</span>
+<span class="sd">    from the version, None as of an unconnected MYSQLDataBase</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+<div class="viewcode-block" id="NotConnectedDataBase.version">
+<a class="viewcode-back" href="../../nxsconfigserver.html#nxsconfigserver.XMLConfigurator.NotConnectedDataBase.version">[docs]</a>
+    <span class="k">def</span> <span class="nf">version</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; provides DB configuration version</span>
+
+<span class="sd">        :returns: None</span>
+<span class="sd">        :rtype: :obj:`NoneType`</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="kc">None</span></div>
+
+
+<div class="viewcode-block" id="NotConnectedDataBase.close">
+<a class="viewcode-back" href="../../nxsconfigserver.html#nxsconfigserver.XMLConfigurator.NotConnectedDataBase.close">[docs]</a>
+    <span class="k">def</span> <span class="nf">close</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; closes database connection</span>
+<span class="sd">        &quot;&quot;&quot;</span></div>
+
+
+<div class="viewcode-block" id="NotConnectedDataBase.isInternal">
+<a class="viewcode-back" href="../../nxsconfigserver.html#nxsconfigserver.XMLConfigurator.NotConnectedDataBase.isInternal">[docs]</a>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span> <span class="nf">isInternal</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; checks if the component is an internal component</span>
+
+<span class="sd">        :param name: component name</span>
+<span class="sd">        :type name: :obj:`str`</span>
+<span class="sd">        :returns: if the component is internal</span>
+<span class="sd">        :rtype: :obj:`bool`</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="n">MyDB</span><span class="o">.</span><span class="n">isInternal</span><span class="p">(</span><span class="n">name</span><span class="p">)</span></div>
+
+
+    <span class="k">def</span> <span class="fm">__getattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot; the other requests: errors</span>
+
+<span class="sd">        :param name: method name</span>
+<span class="sd">        :type name: :obj:`str`</span>
+<span class="sd">        :returns: function raising an error</span>
+<span class="sd">        :rtype: :obj:`function`</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">&quot;__&quot;</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">AttributeError</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+
+        <span class="k">def</span> <span class="nf">error</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="n">NonregisteredDBRecordError</span><span class="p">(</span>
+                <span class="s2">&quot;No database connected, e.g. after a failed Open&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">error</span></div>
+
+
+
 <div class="viewcode-block" id="XMLConfigurator">
 <a class="viewcode-back" href="../../nxsconfigserver.html#nxsconfigserver.XMLConfigurator.XMLConfigurator">[docs]</a>
 <span class="k">class</span> <span class="nc">XMLConfigurator</span><span class="p">(</span><span class="nb">object</span><span class="p">):</span>
@@ -239,6 +296,8 @@
         <span class="c1">#:    :class:`nxsconfigserver.FileDataBase.FileDataBase`) \</span>
         <span class="c1">#:        instance of the database, selected by open()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">__mydb</span> <span class="o">=</span> <span class="n">MyDB</span><span class="p">(</span><span class="n">streams</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_streams</span><span class="p">)</span>
+        <span class="c1">#: (:obj:`dict` &lt;:obj:`str`, any&gt;) arguments of the connected database</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__dbargs</span> <span class="o">=</span> <span class="kc">None</span>
 
         <span class="c1">#: (:obj:`str`) datasource label</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">__dsLabel</span> <span class="o">=</span> <span class="s2">&quot;datasources&quot;</span>
@@ -439,17 +498,35 @@
         <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_streams</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;</span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">args</span><span class="p">)</span>
             <span class="n">args</span> <span class="o">=</span> <span class="p">{}</span>
-        <span class="n">backend</span> <span class="o">=</span> <span class="n">FileDataBase</span> <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;directory&quot;</span><span class="p">)</span> <span class="k">else</span> <span class="n">MyDB</span>
-        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__mydb</span><span class="p">,</span> <span class="n">backend</span><span class="p">)</span> <span class="ow">and</span> <span class="n">backend</span> <span class="ow">is</span> <span class="n">MyDB</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">__mydb</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">args</span><span class="p">)</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="c1"># switched only after a successful connect, e.g. not to a</span>
-            <span class="c1"># directory which cannot be created</span>
-            <span class="n">mydb</span> <span class="o">=</span> <span class="n">backend</span><span class="p">(</span><span class="n">streams</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_streams</span><span class="p">)</span>
+        <span class="n">backend</span> <span class="o">=</span> <span class="n">FileDataBase</span> <span class="k">if</span> <span class="n">FileDataBase</span><span class="o">.</span><span class="n">isSelected</span><span class="p">(</span><span class="n">args</span><span class="p">)</span> <span class="k">else</span> <span class="n">MyDB</span>
+        <span class="c1"># the MySQL connection reused, e.g. for the same arguments</span>
+        <span class="n">reuse</span> <span class="o">=</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__mydb</span><span class="p">,</span> <span class="n">backend</span><span class="p">)</span> <span class="ow">and</span> <span class="n">backend</span> <span class="ow">is</span> <span class="n">MyDB</span>
+        <span class="n">mydb</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__mydb</span> <span class="k">if</span> <span class="n">reuse</span> <span class="k">else</span> <span class="n">backend</span><span class="p">(</span><span class="n">streams</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_streams</span><span class="p">)</span>
+        <span class="n">olddb</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">reuse</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">__mydb</span>
+        <span class="k">try</span><span class="p">:</span>
             <span class="n">mydb</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">args</span><span class="p">)</span>
-            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__mydb</span><span class="p">:</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">__mydb</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">__mydb</span> <span class="o">=</span> <span class="n">mydb</span></div>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">reuse</span> <span class="ow">and</span> <span class="n">MyDB</span><span class="o">.</span><span class="n">connectArgs</span><span class="p">(</span><span class="n">args</span><span class="p">)</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dbargs</span><span class="p">:</span>
+                <span class="c1"># the same database, e.g. restarted: reconnected by the ping</span>
+                <span class="c1"># of the next request</span>
+                <span class="k">raise</span>
+            <span class="c1"># not connected, i.e. not using the previous database any more,</span>
+            <span class="c1"># also not reconnected by a ping of the previous MySQL arguments</span>
+            <span class="n">olddb</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__mydb</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">__mydb</span> <span class="o">=</span> <span class="n">NotConnectedDataBase</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">__dbargs</span> <span class="o">=</span> <span class="kc">None</span>
+            <span class="k">raise</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">__mydb</span> <span class="o">=</span> <span class="n">mydb</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">__dbargs</span> <span class="o">=</span> <span class="n">MyDB</span><span class="o">.</span><span class="n">connectArgs</span><span class="p">(</span><span class="n">args</span><span class="p">)</span> \
+                <span class="k">if</span> <span class="n">backend</span> <span class="ow">is</span> <span class="n">MyDB</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="k">finally</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">olddb</span><span class="p">:</span>
+                <span class="k">try</span><span class="p">:</span>
+                    <span class="n">olddb</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+                <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_streams</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+                        <span class="s2">&quot;XMLConfigurator::open() - close: </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">e</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="XMLConfigurator.close">

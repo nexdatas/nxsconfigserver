@@ -119,6 +119,7 @@
 <li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.encode"><code class="docutils literal notranslate"><span class="pre">FileDataBase.encode()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.existingDataSources"><code class="docutils literal notranslate"><span class="pre">FileDataBase.existingDataSources()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.isInternal"><code class="docutils literal notranslate"><span class="pre">FileDataBase.isInternal()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.isSelected"><code class="docutils literal notranslate"><span class="pre">FileDataBase.isSelected()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.mandatory"><code class="docutils literal notranslate"><span class="pre">FileDataBase.mandatory()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.selections"><code class="docutils literal notranslate"><span class="pre">FileDataBase.selections()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.setMandatory"><code class="docutils literal notranslate"><span class="pre">FileDataBase.setMandatory()</span></code></a></li>
@@ -143,6 +144,7 @@
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.close"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.close()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.components"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.components()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.connect"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.connect()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.connectArgs"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.connectArgs()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.dataSources"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.dataSources()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.deleteComponent"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.deleteComponent()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.deleteDataSource"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.deleteDataSource()</span></code></a></li>
@@ -302,6 +304,12 @@
 </ul>
 </li>
 <li><a class="reference internal" href="#module-nxsconfigserver.XMLConfigurator">nxsconfigserver.XMLConfigurator module</a><ul>
+<li><a class="reference internal" href="#nxsconfigserver.XMLConfigurator.NotConnectedDataBase"><code class="docutils literal notranslate"><span class="pre">NotConnectedDataBase</span></code></a><ul>
+<li><a class="reference internal" href="#nxsconfigserver.XMLConfigurator.NotConnectedDataBase.close"><code class="docutils literal notranslate"><span class="pre">NotConnectedDataBase.close()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.XMLConfigurator.NotConnectedDataBase.isInternal"><code class="docutils literal notranslate"><span class="pre">NotConnectedDataBase.isInternal()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.XMLConfigurator.NotConnectedDataBase.version"><code class="docutils literal notranslate"><span class="pre">NotConnectedDataBase.version()</span></code></a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#nxsconfigserver.XMLConfigurator.XMLConfigurator"><code class="docutils literal notranslate"><span class="pre">XMLConfigurator</span></code></a><ul>
 <li><a class="reference internal" href="#nxsconfigserver.XMLConfigurator.XMLConfigurator.availableComponents"><code class="docutils literal notranslate"><span class="pre">XMLConfigurator.availableComponents()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.XMLConfigurator.XMLConfigurator.availableDataSources"><code class="docutils literal notranslate"><span class="pre">XMLConfigurator.availableDataSources()</span></code></a></li>
@@ -432,6 +440,7 @@
 <li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.encode"><code class="docutils literal notranslate"><span class="pre">FileDataBase.encode()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.existingDataSources"><code class="docutils literal notranslate"><span class="pre">FileDataBase.existingDataSources()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.isInternal"><code class="docutils literal notranslate"><span class="pre">FileDataBase.isInternal()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.isSelected"><code class="docutils literal notranslate"><span class="pre">FileDataBase.isSelected()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.mandatory"><code class="docutils literal notranslate"><span class="pre">FileDataBase.mandatory()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.selections"><code class="docutils literal notranslate"><span class="pre">FileDataBase.selections()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.FileDataBase.FileDataBase.setMandatory"><code class="docutils literal notranslate"><span class="pre">FileDataBase.setMandatory()</span></code></a></li>
@@ -456,6 +465,7 @@
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.close"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.close()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.components"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.components()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.connect"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.connect()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.connectArgs"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.connectArgs()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.dataSources"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.dataSources()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.deleteComponent"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.deleteComponent()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.deleteDataSource"><code class="docutils literal notranslate"><span class="pre">MYSQLDataBase.deleteDataSource()</span></code></a></li>
@@ -615,6 +625,12 @@
 </ul>
 </li>
 <li><a class="reference internal" href="#module-nxsconfigserver.XMLConfigurator">nxsconfigserver.XMLConfigurator module</a><ul>
+<li><a class="reference internal" href="#nxsconfigserver.XMLConfigurator.NotConnectedDataBase"><code class="docutils literal notranslate"><span class="pre">NotConnectedDataBase</span></code></a><ul>
+<li><a class="reference internal" href="#nxsconfigserver.XMLConfigurator.NotConnectedDataBase.close"><code class="docutils literal notranslate"><span class="pre">NotConnectedDataBase.close()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.XMLConfigurator.NotConnectedDataBase.isInternal"><code class="docutils literal notranslate"><span class="pre">NotConnectedDataBase.isInternal()</span></code></a></li>
+<li><a class="reference internal" href="#nxsconfigserver.XMLConfigurator.NotConnectedDataBase.version"><code class="docutils literal notranslate"><span class="pre">NotConnectedDataBase.version()</span></code></a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#nxsconfigserver.XMLConfigurator.XMLConfigurator"><code class="docutils literal notranslate"><span class="pre">XMLConfigurator</span></code></a><ul>
 <li><a class="reference internal" href="#nxsconfigserver.XMLConfigurator.XMLConfigurator.availableComponents"><code class="docutils literal notranslate"><span class="pre">XMLConfigurator.availableComponents()</span></code></a></li>
 <li><a class="reference internal" href="#nxsconfigserver.XMLConfigurator.XMLConfigurator.availableDataSources"><code class="docutils literal notranslate"><span class="pre">XMLConfigurator.availableDataSources()</span></code></a></li>
@@ -832,8 +848,9 @@ and <code class="docutils literal notranslate"><span class="pre">_-.~</span></co
 The files are written atomically, i.e. into a temporary file renamed to
 the file, and the changes are serialized by a lock of
 <code class="docutils literal notranslate"><span class="pre">&lt;directory&gt;/.lock</span></code>, so that a server and tools can use the directory
-at the same time. The directory has to be on a local filesystem: the locks
-of network filesystems are not reliable.</p>
+at the same time. The directory has to be on a local, case-sensitive
+filesystem: the locks of network filesystems are not reliable, and names
+differing only in the letter case would use the same file.</p>
 <p>Files changed outside the server, e.g. by git or copied files of
 nxscreate, do not change the revision, so that the clients which cache by
 the configuration version do not see them: increase the number in
@@ -1060,6 +1077,25 @@ does not change the configuration revision.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>if the component is internal</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3.5/library/functions.html#bool" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bool</span></code></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="nxsconfigserver.FileDataBase.FileDataBase.isSelected">
+<em class="property"><span class="pre">classmethod</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">isSelected</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">args</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/nxsconfigserver/FileDataBase.html#FileDataBase.isSelected"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nxsconfigserver.FileDataBase.FileDataBase.isSelected" title="Link to this definition">¶</a></dt>
+<dd><p>if the connect arguments select a configuration directory, i.e.
+with a directory or only with an empty one, which is an error of
+connect, but not with MySQL arguments and an empty directory</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>args</strong> (<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#dict" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dict</span></code></a> &lt;<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>, any&gt;) – connect arguments, i.e. JSONSettings</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>if FileDataBase is selected</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3.5/library/functions.html#bool" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bool</span></code></a></p>
@@ -1298,6 +1334,24 @@ i.e. dynamic components and writer configuration caches</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>args</strong> (<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#dict" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dict</span></code></a> &lt;<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>, any&gt;) – arguments of the MySQLdb connect method</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="nxsconfigserver.MYSQLDataBase.MYSQLDataBase.connectArgs">
+<em class="property"><span class="pre">classmethod</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">connectArgs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">args</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/nxsconfigserver/MYSQLDataBase.html#MYSQLDataBase.connectArgs"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nxsconfigserver.MYSQLDataBase.MYSQLDataBase.connectArgs" title="Link to this definition">¶</a></dt>
+<dd><p>the arguments of MySQLdb connect, i.e. without an empty directory
+of FileDataBase, e.g. of a template</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>args</strong> (<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#dict" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dict</span></code></a> &lt;<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>, any&gt;) – connect arguments, i.e. JSONSettings</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>arguments of MySQLdb connect</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#dict" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dict</span></code></a> &lt;<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>, any&gt;</p>
 </dd>
 </dl>
 </dd></dl>
@@ -3031,6 +3085,51 @@ when log stream does not exist</p></li>
 <section id="module-nxsconfigserver.XMLConfigurator">
 <span id="nxsconfigserver-xmlconfigurator-module"></span><h2>nxsconfigserver.XMLConfigurator module<a class="headerlink" href="#module-nxsconfigserver.XMLConfigurator" title="Link to this heading">¶</a></h2>
 <p>Provides the access to a database with NDTS configuration files</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="nxsconfigserver.XMLConfigurator.NotConnectedDataBase">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">NotConnectedDataBase</span></span><a class="reference internal" href="_modules/nxsconfigserver/XMLConfigurator.html#NotConnectedDataBase"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nxsconfigserver.XMLConfigurator.NotConnectedDataBase" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3.5/library/functions.html#object" title="(in Python v3.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>database after a failed open: every request is an error, apart
+from the version, None as of an unconnected MYSQLDataBase</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="nxsconfigserver.XMLConfigurator.NotConnectedDataBase.close">
+<span class="sig-name descname"><span class="pre">close</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/nxsconfigserver/XMLConfigurator.html#NotConnectedDataBase.close"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nxsconfigserver.XMLConfigurator.NotConnectedDataBase.close" title="Link to this definition">¶</a></dt>
+<dd><p>closes database connection</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="nxsconfigserver.XMLConfigurator.NotConnectedDataBase.isInternal">
+<em class="property"><span class="pre">classmethod</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">isInternal</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/nxsconfigserver/XMLConfigurator.html#NotConnectedDataBase.isInternal"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nxsconfigserver.XMLConfigurator.NotConnectedDataBase.isInternal" title="Link to this definition">¶</a></dt>
+<dd><p>checks if the component is an internal component</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>name</strong> (<a class="reference external" href="https://docs.python.org/3.5/library/stdtypes.html#str" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">str</span></code></a>) – component name</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>if the component is internal</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3.5/library/functions.html#bool" title="(in Python v3.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bool</span></code></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="nxsconfigserver.XMLConfigurator.NotConnectedDataBase.version">
+<span class="sig-name descname"><span class="pre">version</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/nxsconfigserver/XMLConfigurator.html#NotConnectedDataBase.version"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nxsconfigserver.XMLConfigurator.NotConnectedDataBase.version" title="Link to this definition">¶</a></dt>
+<dd><p>provides DB configuration version</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">NoneType</span></code></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
 <dl class="py class">
 <dt class="sig sig-object py" id="nxsconfigserver.XMLConfigurator.XMLConfigurator">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">XMLConfigurator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">server</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/nxsconfigserver/XMLConfigurator.html#XMLConfigurator"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nxsconfigserver.XMLConfigurator.XMLConfigurator" title="Link to this definition">¶</a></dt>
